@@ -483,6 +483,7 @@ export const crearPreferencia = async (req: Request, res: Response): Promise<voi
     const preference = new Preference(client);
    
     const URL_FRONT = process.env.URL_FRONT!.replace(/\/$/, "");
+    const URL_BACK = process.env.URL_BACK!.replace(/\/$/, "");
     const response = await preference.create({
       body: {
         items,
@@ -496,7 +497,7 @@ export const crearPreferencia = async (req: Request, res: Response): Promise<voi
         
         auto_return: "approved",
         
-        notification_url: `${URL_FRONT}/pedidos/webhook`,
+        notification_url: `${URL_BACK}/pedidos/webhook`,
       }
     });
 
