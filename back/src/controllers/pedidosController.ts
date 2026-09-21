@@ -489,11 +489,11 @@ export const crearPreferencia = async (req: Request, res: Response): Promise<voi
         items,
         external_reference: pedido.idPedido.toString(),
         back_urls: {
-          
-          success: `${URL_FRONT}/exito/${pedido.idPedido}`,
-          failure: `${URL_FRONT}/fracaso`,
-          pending: `${URL_FRONT}/pendiente/${pedido.idPedido}`,
+          success: `${URL_FRONT}/#/exito/${pedido.idPedido}`,
+          failure: `${URL_FRONT}/#/fracaso`,
+          pending: `${URL_FRONT}/#/pendiente/${pedido.idPedido}`,
         },
+              
         
         auto_return: "approved",
         
