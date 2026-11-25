@@ -73,11 +73,17 @@ USER=root
 PASSWORD=tu_contraseña_mysql
 DATABASE=vivelas
 
+# Environment
+ENVIRONMENT=local
+
+# URL Front
+URL_FRONT=http://localhost:5173
+
 # JWT
-JWT_SECRET=tu_clave_secreta_super_segura
+JWT_SECRET=tu_clave
 
 # Mercado Pago
-YOUR_ACCESS_TOKEN=tu_token_mercadopago
+MP_ACCESS_TOKEN=tu_token_mercadopago
 
 # Puerto del servidor
 PORT=4000
@@ -85,10 +91,9 @@ PORT=4000
 
 ### Frontend - Crear archivo `.env` en la carpeta `front/`
 
-Normalmente Vite apunta a `http://localhost:4000` por defecto. Si cambias el puerto del backend, actualiza:
-
 ```bash
-VITE_API_URL=http://localhost:4000
+# URL Back
+VITE_URL_BACK=http://localhost:4000/
 ```
 
 ### 3. Crear base de datos MySQL
