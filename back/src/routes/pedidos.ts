@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { verificarToken } from "../middleware/authMiddleware";
 import { verificarAdmin } from "../middleware/adminMiddleware";
+import { verificarDuenioPedido, verificarDuenioCliente, verificarEstadoPermitido } from "../middleware/pedidosMiddleware";
 import {
 	getAll,
 	getById,
@@ -67,10 +68,12 @@ router.get("/", verificarToken, verificarAdmin, getAll);
  *         description: No hay pedido en carrito para ese cliente
  *       401:
  *         description: Token invalido o ausente
+ *       403:
+ *         description: Acceso denegado
  *       500:
  *         description: Error interno del servidor
  */
-router.get("/cliente/:idCli/enCarrito", verificarToken, getEnCarritoByIdCliente);
+router.get("/cliente/:idCli/enCarrito", verificarToken, verificarDuenioCliente, getEnCarritoByIdCliente);
 
 /**
  * @swagger
@@ -99,10 +102,12 @@ router.get("/cliente/:idCli/enCarrito", verificarToken, getEnCarritoByIdCliente)
  *         description: No hay pedidos para el cliente
  *       401:
  *         description: Token invalido o ausente
+ *       403:
+ *         description: Acceso denegado
  *       500:
  *         description: Error interno del servidor
  */
-router.get("/cliente/:idCli", verificarToken, getByIdCliente);
+router.get("/cliente/:idCli", verificarToken, verificarDuenioCliente, getByIdCliente);
 
 /**
  * @swagger
@@ -150,10 +155,12 @@ router.post("/webhook", recibirWebhookMP);
  *         description: Pedido no encontrado
  *       401:
  *         description: Token invalido o ausente
+ *       403:
+ *         description: Acceso denegado
  *       500:
  *         description: Error interno del servidor
  */
-router.get("/:idPedido", verificarToken, getById);
+router.get("/:idPedido", verificarToken, verificarDuenioPedido, getById);
 
 /**
  * @swagger
@@ -180,10 +187,12 @@ router.get("/:idPedido", verificarToken, getById);
  *         description: Datos invalidos
  *       401:
  *         description: Token invalido o ausente
+ *       403:
+ *         description: Estado de pedido no permitido
  *       500:
  *         description: Error interno del servidor
  */
-router.post("/", verificarToken, create);
+router.post("/", verificarToken, verificarEstadoPermitido, create);
 
 /**
  * @swagger
@@ -218,10 +227,12 @@ router.post("/", verificarToken, create);
  *         description: Pedido no encontrado
  *       401:
  *         description: Token invalido o ausente
+ *       403:
+ *         description: Acceso denegado o estado de pedido no permitido
  *       500:
  *         description: Error interno del servidor
  */
-router.put("/:idPedido", verificarToken, updateEstado);
+router.put("/:idPedido", verificarToken, verificarDuenioPedido, verificarEstadoPermitido, updateEstado);
 
 /**
  * @swagger
@@ -261,10 +272,12 @@ router.put("/:idPedido", verificarToken, updateEstado);
  *         description: Pedido no encontrado
  *       401:
  *         description: Token invalido o ausente
+ *       403:
+ *         description: Acceso denegado
  *       500:
  *         description: Error interno del servidor
  */
-router.put("/:idPedido/productos/:idProd", verificarToken, updateProductoCantidad);
+router.put("/:idPedido/productos/:idProd", verificarToken, verificarDuenioPedido, updateProductoCantidad);
 
 /**
  * @swagger
@@ -291,10 +304,12 @@ router.put("/:idPedido/productos/:idProd", verificarToken, updateProductoCantida
  *         description: Pedido no encontrado
  *       401:
  *         description: Token invalido o ausente
+ *       403:
+ *         description: Acceso denegado
  *       500:
  *         description: Error interno del servidor
  */
-router.delete("/:idPedido", verificarToken, deletePedido);
+router.delete("/:idPedido", verificarToken, verificarDuenioPedido, deletePedido);
 
 /**
  * @swagger
@@ -321,9 +336,11 @@ router.delete("/:idPedido", verificarToken, deletePedido);
  *         description: Pedido no encontrado
  *       401:
  *         description: Token invalido o ausente
+ *       403:
+ *         description: Acceso denegado
  *       500:
  *         description: Error interno del servidor
  */
-router.post("/crear-preferencia/:idPedido", verificarToken, crearPreferencia);
+router.post("/crear-preferencia/:idPedido", verificarToken, verificarDuenioPedido, crearPreferencia);
 
 export default router;

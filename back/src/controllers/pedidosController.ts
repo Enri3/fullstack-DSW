@@ -70,6 +70,12 @@ async function mapPedidoConPreciosCalculados(pedido: Pedido): Promise<Pedido> {
     })
   );
 
+  // No se devuelve el hash de la contraseña del cliente en las respuestas.
+  if (pedido.cliente) {
+    const { password, ...clienteSinPassword } = pedido.cliente;
+    pedido.cliente = clienteSinPassword as typeof pedido.cliente;
+  }
+
   return pedido;
 }
 
@@ -157,9 +163,11 @@ export const getById = async (req: Request, res: Response): Promise<void> => {
 
 export const create = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { idCli, estadoPedido, productos } = req.body;
+    // El pedido siempre se crea a nombre del cliente del token.
+    const idCli = Number((req as any).usuario.id);
+    const { estadoPedido, productos } = req.body;
 
-    if (!idCli || !estadoPedido || !productos || !Array.isArray(productos) || productos.length === 0) {
+    if (!estadoPedido || !productos || !Array.isArray(productos) || productos.length === 0) {
       res.status(400).json({ error: "Faltan campos obligatorios o el formato de productos es incorrecto" });
       return;
     }

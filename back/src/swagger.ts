@@ -201,14 +201,13 @@ const swaggerDefinition = {
       PedidoCreateRequest: {
         type: "object",
         properties: {
-          idCli: { type: "integer", example: 15 },
           estadoPedido: { type: "string", example: "enCarrito" },
           productos: {
             type: "array",
             items: { $ref: "#/components/schemas/PedidoProductoItem" }
           }
         },
-        required: ["idCli", "estadoPedido", "productos"]
+        required: ["estadoPedido", "productos"]
       },
       PedidoCreateResponse: {
         type: "object",
