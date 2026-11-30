@@ -143,22 +143,15 @@ export const loginCliente = async (req: Request, res: Response): Promise<void> =
 };
   
 export const editarCliente = async (req: Request, res: Response): Promise<void> => {
-  const { idCli, nombreCli, apellido, direccion, email, password } = req.body;
-
-  if (!idCli) {
-    res.status(400).json({ message: "Falta el ID del cliente" });
-    return;
-  }
+  // El cliente a editar es siempre el del token: verificarToken ya validó el id.
+  const idCli = Number((req as any).usuario.id);
+  const { nombreCli, apellido, direccion, email } = req.body;
 
   try {
     const cliente = await clienteRepo.findOne({ where: { idCli } });
     if (!cliente) {
       res.status(404).json({ message: "Cliente no encontrado" });
       return;
-    }
-
-    if (password) {
-      cliente.password = await bcrypt.hash(password, 10);
     }
 
     cliente.nombreCli = nombreCli;
@@ -220,9 +213,11 @@ export const cambiarTipoClientes = async (req: Request, res: Response): Promise<
 };
 
 export const cambiarPassword = async (req: Request, res: Response): Promise<void> => {
-  const { idCli, passwordAnterior, passwordNueva } = req.body;
+  // La contraseña que se cambia es siempre la del cliente del token.
+  const idCli = Number((req as any).usuario.id);
+  const { passwordAnterior, passwordNueva } = req.body;
 
-  if (!idCli || !passwordAnterior || !passwordNueva) {
+  if (!passwordAnterior || !passwordNueva) {
     res.status(400).json({ message: "Faltan datos requeridos" });
     return;
   }

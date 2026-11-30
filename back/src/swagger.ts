@@ -96,14 +96,12 @@ const swaggerDefinition = {
       AuthEditarClienteRequest: {
         type: "object",
         properties: {
-          idCli: { type: "integer", example: 15 },
           nombreCli: { type: "string", example: "Juan" },
           apellido: { type: "string", example: "Perez" },
           direccion: { type: "string", example: "San Martin 123" },
-          email: { type: "string", format: "email", example: "juan@email.com" },
-          password: { type: "string", example: "nuevaPass123" }
+          email: { type: "string", format: "email", example: "juan@email.com" }
         },
-        required: ["idCli", "nombreCli", "apellido", "direccion", "email"]
+        required: ["nombreCli", "apellido", "direccion", "email"]
       },
       AuthEliminarMultipleRequest: {
         type: "object",
@@ -119,11 +117,10 @@ const swaggerDefinition = {
       AuthCambiarPasswordRequest: {
         type: "object",
         properties: {
-          idCli: { type: "integer", example: 15 },
           passwordAnterior: { type: "string", example: "actual123" },
           passwordNueva: { type: "string", example: "nueva123" }
         },
-        required: ["idCli", "passwordAnterior", "passwordNueva"]
+        required: ["passwordAnterior", "passwordNueva"]
       },
       AuthBuscarClienteRequest: {
         type: "object",
