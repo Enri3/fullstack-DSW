@@ -205,14 +205,14 @@ export const cambiarPassword = async (req: Request, res: Response): Promise<void
 
     const coincide = await bcrypt.compare(passwordAnterior, cliente.password);
     if (!coincide) {
-      res.status(400).json({ message: "Contraseña actual incorrecta ❌" });
+      res.status(400).json({ message: "Contraseña actual incorrecta" });
       return;
     }
 
     cliente.password = await bcrypt.hash(passwordNueva, 10);
     await clienteRepo.save(cliente);
 
-    res.json({ message: "Contraseña actualizada correctamente ✅" });
+    res.json({ message: "Contraseña actualizada correctamente" });
   } catch (error: any) {
     console.error("Error al cambiar la contraseña:", error.message || error);
     res.status(500).json({ message: "Error al cambiar la contraseña" });

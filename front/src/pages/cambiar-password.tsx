@@ -13,6 +13,8 @@ const CambiarPassword: React.FC = () => {
   const [mensaje, setMensaje] = useState<string>("");
   const [tipoMensaje, setTipoMensaje] = useState<"success" | "error" | "info">("info");
   const [cantidad] = useState(obtenerCantidadCarrito());
+  // Cambia en cada intento para que el cartel se vuelva a crear y su animación arranque de nuevo.
+  const [intento, setIntento] = useState(0);
   const navigate = useNavigate();
 
   const limpiarCampos = () => {
@@ -24,14 +26,18 @@ const CambiarPassword: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setMensaje("");
+    setIntento((i) => i + 1);
+
+    if (!passwordActual || !passwordNueva || !passwordConfirmada) {
+      setTipoMensaje("error");
+      setMensaje("Por favor completa todos los campos.");
+      return;
+    }
 
     if (passwordNueva !== passwordConfirmada) {
-        setTipoMensaje("error");
-        setMensaje(""); 
-        setTimeout(() => {
-        setMensaje("Las contraseñas nuevas no coinciden ❌");
-        }, 10);
-      return; 
+      setTipoMensaje("error");
+      setMensaje("Las contraseñas nuevas no coinciden");
+      return;
     }
 
     try {
@@ -48,7 +54,7 @@ const CambiarPassword: React.FC = () => {
       const respuesta = await cambiarPassword(idCli, passwordActual, passwordNueva);
 
       setTipoMensaje("success");
-      setMensaje(respuesta.message || "Contraseña actualizada correctamente ✅");
+      setMensaje(respuesta.message || "Contraseña actualizada correctamente");
 
       limpiarCampos();
 
@@ -57,7 +63,7 @@ const CambiarPassword: React.FC = () => {
 
       if (msg.includes("incorrecta")) {
         setTipoMensaje("error");
-        setMensaje("Contraseña actual incorrecta ❌");
+        setMensaje("Contraseña actual incorrecta");
       } else if (msg.includes("no encontrado")) {
         setTipoMensaje("error");
         setMensaje("Cliente no encontrado");
@@ -77,9 +83,9 @@ const CambiarPassword: React.FC = () => {
         <div className="login-container">
           <h2>Cambiar Contraseña</h2>
 
-          {mensaje && <MensajeAlerta tipo={tipoMensaje} texto={mensaje} />}
+          {mensaje && <MensajeAlerta key={intento} tipo={tipoMensaje} texto={mensaje} />}
 
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} noValidate>
             <input
               type="password"
               placeholder="Contraseña actual"
