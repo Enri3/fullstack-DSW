@@ -3,24 +3,7 @@ import { AppDataSource } from "../database";
 import { Descuento } from "../entidades/descuento";
 import { ProductoDescuento } from "../entidades/productos_descuentos"
 import { Producto } from "../entidades/producto";
-import { In } from "typeorm"; 
-
-function normalizeDateOnly(input: unknown): string {
-  if (!input) return "";
-  const raw = String(input);
-  if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
-    return raw.slice(0, 10);
-  }
-
-  const parsed = new Date(raw);
-  if (Number.isNaN(parsed.getTime())) {
-    return "";
-  }
-
-  return new Date(parsed.getTime() - parsed.getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 10);
-}
+import { In } from "typeorm";
 
 export const getAllProductos = async (req: Request, res: Response): Promise<void> => {
     try {
@@ -36,34 +19,17 @@ export const getAllProductos = async (req: Request, res: Response): Promise<void
 export const addDescuento = async (req:Request, res:Response): Promise<void> => {
   try {
 
+    // Los datos llegan validados por validarDescuento (porcentaje numérico y fechas normalizadas).
     const { porcentaje, fechaDesde, fechaHasta, idsProductos } = req.body;
-    if (
-      porcentaje === undefined ||
-      !fechaDesde ||
-      !fechaHasta ||
-      !Array.isArray(idsProductos) ||
-      idsProductos.length === 0
-    ) {
-      res.status(400).json({ message: "Datos inválidos para crear descuento" });
-      return;
-    }
 
     const descuentosRepository = AppDataSource.getRepository(Descuento);
     const productosDescuentoRepository = AppDataSource.getRepository(ProductoDescuento);
-
-    const fdStr = normalizeDateOnly(fechaDesde);
-    const fhStr = normalizeDateOnly(fechaHasta);
-
-    if (!fdStr || !fhStr) {
-      res.status(400).json({ message: "Formato de fecha inválido" });
-      return;
-    }
 
     const cantidadSolapados = await productosDescuentoRepository
       .createQueryBuilder("pd")
       .innerJoin("pd.descuento", "d")
       .where("pd.idProd IN (:...idsProductos)", { idsProductos })
-      .andWhere("NOT (d.fechaHasta < :fd OR d.fechaDesde > :fh)", { fd: fdStr, fh: fhStr })
+      .andWhere("NOT (d.fechaHasta < :fd OR d.fechaDesde > :fh)", { fd: fechaDesde, fh: fechaHasta })
       .getCount();
 
     if (cantidadSolapados > 0) {
@@ -73,17 +39,17 @@ export const addDescuento = async (req:Request, res:Response): Promise<void> => 
 
     const descuento = await descuentosRepository
       .createQueryBuilder("d")
-      .where("d.porcentaje = :p", { p: Number(porcentaje) })
-      .andWhere("d.fechaDesde = :fd", { fd: fdStr })
-      .andWhere("d.fechaHasta = :fh", { fh: fhStr })
+      .where("d.porcentaje = :p", { p: porcentaje })
+      .andWhere("d.fechaDesde = :fd", { fd: fechaDesde })
+      .andWhere("d.fechaHasta = :fh", { fh: fechaHasta })
       .getOne();
 
     let idDesc: number;
     if (!descuento) {
       const nuevo = descuentosRepository.create({
-        porcentaje: Number(porcentaje),
-        fechaDesde: fdStr as unknown as Date,
-        fechaHasta: fhStr as unknown as Date,
+        porcentaje,
+        fechaDesde: fechaDesde as unknown as Date,
+        fechaHasta: fechaHasta as unknown as Date,
       });
       const guardado = await descuentosRepository.save(nuevo);
       idDesc = guardado.idDesc as number;
@@ -171,12 +137,8 @@ export const buscarDescuentoFiltro = async (req: Request, res: Response): Promis
 
 export const eliminarDescuentos = async (req: Request, res: Response): Promise<void> => {
   try {
+    // Los datos llegan validados por validarArrayNoVacio.
     const { idsDescuentos } = req.body;
-
-    if (!Array.isArray(idsDescuentos) || idsDescuentos.length === 0) {
-      res.status(400).json({ message: "Debe proporcionar una lista de IDs de descuentos a eliminar" });
-      return;
-    }
 
     const descuentoRepository = AppDataSource.getRepository(Descuento);
 

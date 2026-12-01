@@ -19,6 +19,8 @@ export default function Login() {
   const [cliente, setCliente] = useState<Cliente>(clienteVacio);
   const [loading, setLoading] = useState(false);
   const [captcha, setCaptcha] = useState<string | null>(null);
+  // Cambia en cada intento para que el cartel se vuelva a crear y su animación arranque de nuevo.
+  const [intento, setIntento] = useState(0);
 
   const [mensaje, setMensaje] = useState<{
     tipo: "success" | "error" | "info";
@@ -40,7 +42,20 @@ export default function Login() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setMensaje(null);
+    setIntento((i) => i + 1);
     setLoading(true);
+
+    if (!email.trim() || !password) {
+      setMensaje({ tipo: "error", texto: "Por favor completa el email y la contraseña." });
+      setLoading(false);
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setMensaje({ tipo: "error", texto: "Por favor ingresa un email válido." });
+      setLoading(false);
+      return;
+    }
 
     if (!captcha) {
       setMensaje({ tipo: "error", texto: "Por favor completa el captcha." });
@@ -127,9 +142,9 @@ export default function Login() {
           <img src={logo} id="logo" alt="Logo" />
           <h2>Iniciar sesión</h2>
 
-          {mensaje && <MensajeAlerta tipo={mensaje.tipo} texto={mensaje.texto} />}
+          {mensaje && <MensajeAlerta key={intento} tipo={mensaje.tipo} texto={mensaje.texto} />}
 
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} noValidate>
             <input
               type="email"
               placeholder="Correo electrónico"

@@ -70,6 +70,12 @@ async function mapPedidoConPreciosCalculados(pedido: Pedido): Promise<Pedido> {
     })
   );
 
+  // No se devuelve el hash de la contraseña del cliente en las respuestas.
+  if (pedido.cliente) {
+    const { password, ...clienteSinPassword } = pedido.cliente;
+    pedido.cliente = clienteSinPassword as typeof pedido.cliente;
+  }
+
   return pedido;
 }
 
@@ -157,12 +163,10 @@ export const getById = async (req: Request, res: Response): Promise<void> => {
 
 export const create = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { idCli, estadoPedido, productos } = req.body;
-
-    if (!idCli || !estadoPedido || !productos || !Array.isArray(productos) || productos.length === 0) {
-      res.status(400).json({ error: "Faltan campos obligatorios o el formato de productos es incorrecto" });
-      return;
-    }
+    // El pedido siempre se crea a nombre del cliente del token.
+    const idCli = Number((req as any).usuario.id);
+    // Los datos llegan validados por validarCreacionPedido (idProd y cantidadProdPed ya son números).
+    const { estadoPedido, productos } = req.body;
 
     let pedidoGuardado: Pedido;
 
@@ -191,16 +195,7 @@ export const create = async (req: Request, res: Response): Promise<void> => {
     }
 
     for (const producto of productos) {
-      if (!producto.idProd || !producto.cantidadProdPed) {
-        res.status(400).json({ error: "Cada producto debe tener idProd y cantidadProdPed" });
-        return;
-      }
-
-      const cantidad = Number(producto.cantidadProdPed);
-      if (Number.isNaN(cantidad) || cantidad <= 0) {
-        res.status(400).json({ error: "cantidadProdPed debe ser mayor a 0" });
-        return;
-      }
+      const cantidad = producto.cantidadProdPed;
 
       const productoExistente = await pedidoProductoRepo.findOne({
         where: {
@@ -246,12 +241,8 @@ export const create = async (req: Request, res: Response): Promise<void> => {
 export const updateEstado = async (req: Request, res: Response): Promise<void> => {
   try {
     const { idPedido } = req.params;
+    // Los datos llegan validados por validarActualizacionPedido (los opcionales inválidos vienen en undefined).
     const { estadoPedido, formaEntrega, medioPago, montoTotal, montoPagado, vuelto } = req.body;
-
-    if (!estadoPedido) {
-      res.status(400).json({ error: "El estado del pedido es requerido" });
-      return;
-    }
 
     const pedido = await pedidoRepo.findOne({
       where: { idPedido: Number(idPedido) },
@@ -263,36 +254,13 @@ export const updateEstado = async (req: Request, res: Response): Promise<void> =
       return;
     }
 
+    // Solo se actualizan los datos que vinieron, para no pisar los que ya tiene el pedido.
     const dataToMerge: Partial<Pedido> = { estadoPedido };
-
-    if (typeof formaEntrega === "string") {
-      dataToMerge.formaEntrega = formaEntrega;
-    }
-
-    if (typeof medioPago === "string") {
-      dataToMerge.medioPago = medioPago;
-    }
-
-    if (montoTotal !== undefined && montoTotal !== null) {
-      const total = Number(montoTotal);
-      if (!Number.isNaN(total)) {
-        dataToMerge.montoTotal = total;
-      }
-    }
-
-    if (montoPagado !== undefined && montoPagado !== null) {
-      const pagado = Number(montoPagado);
-      if (!Number.isNaN(pagado)) {
-        dataToMerge.montoPagado = pagado;
-      }
-    }
-
-    if (vuelto !== undefined && vuelto !== null) {
-      const vueltoNumero = Number(vuelto);
-      if (!Number.isNaN(vueltoNumero)) {
-        dataToMerge.vuelto = vueltoNumero;
-      }
-    }
+    if (formaEntrega !== undefined) dataToMerge.formaEntrega = formaEntrega;
+    if (medioPago !== undefined) dataToMerge.medioPago = medioPago;
+    if (montoTotal !== undefined) dataToMerge.montoTotal = montoTotal;
+    if (montoPagado !== undefined) dataToMerge.montoPagado = montoPagado;
+    if (vuelto !== undefined) dataToMerge.vuelto = vuelto;
 
     pedidoRepo.merge(pedido, dataToMerge);
     await pedidoRepo.save(pedido);
@@ -307,7 +275,8 @@ export const updateEstado = async (req: Request, res: Response): Promise<void> =
 export const updateProductoCantidad = async (req: Request, res: Response): Promise<void> => {
   try {
     const { idPedido, idProd } = req.params;
-    const { cantidadProdPed } = req.body;
+    // La cantidad llega validada y convertida a número por validarCantidadProducto.
+    const cantidad: number = req.body.cantidadProdPed;
 
     const pedido = await pedidoRepo.findOne({
       where: { idPedido: Number(idPedido) }
@@ -320,12 +289,6 @@ export const updateProductoCantidad = async (req: Request, res: Response): Promi
 
     if (pedido.estadoPedido !== "enCarrito") {
       res.status(400).json({ error: "Solo se pueden modificar productos de pedidos en carrito" });
-      return;
-    }
-
-    const cantidad = Number(cantidadProdPed);
-    if (Number.isNaN(cantidad) || cantidad < 0) {
-      res.status(400).json({ error: "cantidadProdPed debe ser un numero mayor o igual a 0" });
       return;
     }
 

@@ -42,6 +42,12 @@ export default function NuevoDescuento() {
       return;
     }
 
+    const porcentajeNum = Number(porcentaje);
+    if (Number.isNaN(porcentajeNum) || porcentajeNum < 1 || porcentajeNum > 100) {
+      mostrarError("El porcentaje debe ser un número entre 1 y 100");
+      return;
+    }
+
     if (fechaDesde < hoy) {
       mostrarError("La fecha desde no puede ser menor al dia de hoy");
       return;
@@ -88,7 +94,7 @@ export default function NuevoDescuento() {
     <div className="contenedor-descuentos">
       <h1>Gestión de Descuentos</h1>
         
-      <form onSubmit={handleSubmit} className="form-descuento">
+      <form onSubmit={handleSubmit} className="form-descuento" noValidate>
         <h3>Registrar un nuevo descuento</h3>
         <label htmlFor="productoID">Productos:</label>
         <select

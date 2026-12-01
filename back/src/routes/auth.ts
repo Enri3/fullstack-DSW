@@ -1,6 +1,9 @@
 import { Router } from "express";
 import { buscarClienteFiltro, getAllClientes, registrarCliente, loginCliente, editarCliente, eliminarClientes, cambiarPassword, cambiarTipoClientes } from "../controllers/authController";
 import { verificarToken } from "../middleware/authMiddleware";
+import { verificarAdmin } from "../middleware/adminMiddleware";
+import { validarRegistro, validarLogin, validarCambioPassword, validarCambioTipo } from "../middleware/clientesMiddleware";
+import { validarArrayNoVacio } from "../middleware/comunesMiddleware";
 
 const router = Router();
 
@@ -33,7 +36,7 @@ const router = Router();
  *       500:
  *         description: Error interno del servidor
  */
-router.post("/register", registrarCliente);
+router.post("/register", validarRegistro, registrarCliente);
 
 /**
  * @swagger
@@ -64,7 +67,7 @@ router.post("/register", registrarCliente);
  *       500:
  *         description: Error interno del servidor
  */
-router.post("/login", loginCliente);
+router.post("/login", validarLogin, loginCliente);
 
 /**
  * @swagger
@@ -85,17 +88,19 @@ router.post("/login", loginCliente);
  *                 $ref: '#/components/schemas/ClientePublic'
  *       401:
  *         description: Token invalido o ausente
+ *       403:
+ *         description: Solo administradores
  *       500:
  *         description: Error interno del servidor
  */
-router.get("/getAllClientes", verificarToken, getAllClientes);
+router.get("/getAllClientes", verificarToken, verificarAdmin, getAllClientes);
 
 /**
  * @swagger
  * /auth/edit:
  *   put:
  *     tags: [Auth]
- *     summary: Editar datos de cliente
+ *     summary: Editar los datos del cliente logueado (el id se toma del token)
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -143,19 +148,21 @@ router.put("/edit", verificarToken, editarCliente);
  *               $ref: '#/components/schemas/MessageResponse'
  *       400:
  *         description: Body invalido
+ *       403:
+ *         description: Solo administradores
  *       500:
  *         description: Error interno del servidor
  */
-router.delete("/eliminar-multiple", verificarToken, eliminarClientes);
+router.delete("/eliminar-multiple", verificarToken, verificarAdmin, validarArrayNoVacio("ids", "Debe enviar un array de IDs válido"), eliminarClientes);
 
-router.put("/cambiar-tipo-multiple", verificarToken, cambiarTipoClientes);
+router.put("/cambiar-tipo-multiple", verificarToken, verificarAdmin, validarCambioTipo, cambiarTipoClientes);
 
 /**
  * @swagger
  * /auth/cambiar-password:
  *   put:
  *     tags: [Auth]
- *     summary: Cambiar password de cliente
+ *     summary: Cambiar password del cliente logueado (el id se toma del token)
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -178,7 +185,7 @@ router.put("/cambiar-tipo-multiple", verificarToken, cambiarTipoClientes);
  *       500:
  *         description: Error interno del servidor
  */
-router.put("/cambiar-password", verificarToken, cambiarPassword);
+router.put("/cambiar-password", verificarToken, validarCambioPassword, cambiarPassword);
 
 /**
  * @swagger
@@ -203,9 +210,11 @@ router.put("/cambiar-password", verificarToken, cambiarPassword);
  *               type: array
  *               items:
  *                 $ref: '#/components/schemas/ClientePublic'
+ *       403:
+ *         description: Solo administradores
  *       500:
  *         description: Error interno del servidor
  */
-router.post("/buscarClienteFiltro", verificarToken, buscarClienteFiltro);
+router.post("/buscarClienteFiltro", verificarToken, verificarAdmin, buscarClienteFiltro);
 
 export default router;

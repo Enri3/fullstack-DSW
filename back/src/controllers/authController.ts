@@ -23,17 +23,8 @@ export const getAllClientes = async (req: Request, res: Response): Promise<void>
 };
 
 export const registrarCliente = async (req: Request, res: Response): Promise<void> => {
+  // Los datos llegan validados por validarRegistro.
   const { nombreCli, apellido, direccion, email, password, captcha } = req.body;
-
-  if (!nombreCli || !email || !password || !direccion) {
-    res.status(400).json({ message: "Faltan completar campos obligatorios" });
-    return;
-  }
-
-  if (!captcha) {
-    res.status(400).json({ message: "Captcha requerido" });
-    return;
-  }
 
   try {
     const captchaVerify = await axios.post(
@@ -91,12 +82,8 @@ export const registrarCliente = async (req: Request, res: Response): Promise<voi
 };
 
 export const loginCliente = async (req: Request, res: Response): Promise<void> => {
+  // Los datos llegan validados por validarLogin.
   const { email, password, captcha } = req.body;
-
-  if (!captcha) {
-    res.status(400).json({ message: "Captcha requerido" });
-    return;
-  }
 
   try {
     const captchaVerify = await axios.post(
@@ -143,22 +130,15 @@ export const loginCliente = async (req: Request, res: Response): Promise<void> =
 };
   
 export const editarCliente = async (req: Request, res: Response): Promise<void> => {
-  const { idCli, nombreCli, apellido, direccion, email, password } = req.body;
-
-  if (!idCli) {
-    res.status(400).json({ message: "Falta el ID del cliente" });
-    return;
-  }
+  // El cliente a editar es siempre el del token: verificarToken ya validó el id.
+  const idCli = Number((req as any).usuario.id);
+  const { nombreCli, apellido, direccion, email } = req.body;
 
   try {
     const cliente = await clienteRepo.findOne({ where: { idCli } });
     if (!cliente) {
       res.status(404).json({ message: "Cliente no encontrado" });
       return;
-    }
-
-    if (password) {
-      cliente.password = await bcrypt.hash(password, 10);
     }
 
     cliente.nombreCli = nombreCli;
@@ -176,12 +156,8 @@ export const editarCliente = async (req: Request, res: Response): Promise<void> 
 };
 
 export const eliminarClientes = async (req: Request, res: Response): Promise<void> => {
+  // Los datos llegan validados por validarArrayNoVacio.
   const { ids } = req.body;
-
-  if (!ids || !Array.isArray(ids) || ids.length === 0) {
-    res.status(400).json({ message: "Debe enviar un array de IDs válido" });
-    return;
-  }
 
   try {
     const result = await clienteRepo.delete(ids);
@@ -194,19 +170,14 @@ export const eliminarClientes = async (req: Request, res: Response): Promise<voi
 };
 
 export const cambiarTipoClientes = async (req: Request, res: Response): Promise<void> => {
+  // Los datos llegan validados por validarCambioTipo (idTipoCli ya es número).
   const { ids, idTipoCli } = req.body;
-
-  const idTipoClienteNumerico = Number(idTipoCli);
-  if (!ids || !Array.isArray(ids) || ids.length === 0 || Number.isNaN(idTipoClienteNumerico)) {
-    res.status(400).json({ message: "Debe enviar ids e idTipoCli validos" });
-    return;
-  }
 
   try {
     const result = await clienteRepo
       .createQueryBuilder()
       .update(Cliente)
-      .set({ idTipoCli: idTipoClienteNumerico })
+      .set({ idTipoCli })
       .whereInIds(ids)
       .execute();
 
@@ -220,12 +191,10 @@ export const cambiarTipoClientes = async (req: Request, res: Response): Promise<
 };
 
 export const cambiarPassword = async (req: Request, res: Response): Promise<void> => {
-  const { idCli, passwordAnterior, passwordNueva } = req.body;
-
-  if (!idCli || !passwordAnterior || !passwordNueva) {
-    res.status(400).json({ message: "Faltan datos requeridos" });
-    return;
-  }
+  // La contraseña que se cambia es siempre la del cliente del token.
+  const idCli = Number((req as any).usuario.id);
+  // Los datos llegan validados por validarCambioPassword.
+  const { passwordAnterior, passwordNueva } = req.body;
 
   try {
     const cliente = await clienteRepo.findOne({ where: { idCli } });
@@ -236,14 +205,14 @@ export const cambiarPassword = async (req: Request, res: Response): Promise<void
 
     const coincide = await bcrypt.compare(passwordAnterior, cliente.password);
     if (!coincide) {
-      res.status(400).json({ message: "Contraseña actual incorrecta ❌" });
+      res.status(400).json({ message: "Contraseña actual incorrecta" });
       return;
     }
 
     cliente.password = await bcrypt.hash(passwordNueva, 10);
     await clienteRepo.save(cliente);
 
-    res.json({ message: "Contraseña actualizada correctamente ✅" });
+    res.json({ message: "Contraseña actualizada correctamente" });
   } catch (error: any) {
     console.error("Error al cambiar la contraseña:", error.message || error);
     res.status(500).json({ message: "Error al cambiar la contraseña" });

@@ -16,6 +16,12 @@ export const verificarToken = (req: Request, res: Response, next: NextFunction) 
       process.env.JWT_SECRET || "clave_vivelas"
     );
 
+    // Los controladores toman el id del cliente de acá, así que tiene que ser válido.
+    const id = Number((decoded as any)?.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(403).json({ message: "Token inválido o expirado" });
+    }
+
     (req as any).usuario = decoded;
 
     next();

@@ -16,6 +16,8 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [captcha, setCaptcha] = useState<string | null>(null);
+  // Cambia en cada intento para que el cartel se vuelva a crear y su animación arranque de nuevo.
+  const [intento, setIntento] = useState(0);
 
   const [mensaje, setMensaje] = useState<{
     texto: string;
@@ -30,9 +32,20 @@ export default function Register() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setMensaje(null);
+    setIntento((i) => i + 1);
+
+    if (!nombreCli.trim() || !apellido.trim() || !email.trim() || !direccion.trim() || !password || !confirmPassword) {
+      setMensaje({ texto: "Por favor completa todos los campos.", tipo: "error" });
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setMensaje({ texto: "Por favor ingresa un email válido.", tipo: "error" });
+      return;
+    }
 
     if (password !== confirmPassword) {
-      setMensaje({ texto: "Las contraseñas no coinciden ❌", tipo: "error" });
+      setMensaje({ texto: "Las contraseñas no coinciden", tipo: "error" });
       resetearCaptcha();
       return;
     }
@@ -104,9 +117,9 @@ export default function Register() {
         <div className="login-container">
           <h2>Crear cuenta</h2>
 
-          {mensaje && <MensajeAlerta tipo={mensaje.tipo} texto={mensaje.texto} />}
+          {mensaje && <MensajeAlerta key={intento} tipo={mensaje.tipo} texto={mensaje.texto} />}
 
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} noValidate>
             <input
               type="text"
               placeholder="Nombre"

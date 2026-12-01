@@ -20,6 +20,8 @@ export default function EditarCliente() {
 
   const [mensaje, setMensaje] = useState("");
   const [tipoMensaje, setTipoMensaje] = useState<"success" | "error" | "info">("info");
+  // Cambia en cada intento para que el cartel se vuelva a crear y su animación arranque de nuevo.
+  const [intento, setIntento] = useState(0);
 
   useEffect(() => {
     const storedCliente = localStorage.getItem("cliente");
@@ -35,6 +37,20 @@ export default function EditarCliente() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setMensaje("");
+    setIntento((i) => i + 1);
+
+    if (!nombreCli.trim() || !apellido.trim() || !email.trim() || !direccion.trim()) {
+      setTipoMensaje("error");
+      setMensaje("Por favor completa todos los campos.");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setTipoMensaje("error");
+      setMensaje("Por favor ingresa un email válido.");
+      return;
+    }
 
     try {
       const res = await fetch(`${URL_BACK}/auth/edit`, {
@@ -64,12 +80,12 @@ export default function EditarCliente() {
         setTimeout(() => navigator("/editar-cliente"), 1000);
       } else {
         setTipoMensaje("error");
-        setMensaje(data.message || "Error al editar el perfil ❌");
+        setMensaje(data.message || "Error al editar el perfil");
       }
     } catch (error) {
       console.error("Error al conectar con el servidor:", error);
       setTipoMensaje("error");
-      setMensaje("No se pudo conectar con el servidor ❌");
+      setMensaje("No se pudo conectar con el servidor");
     }
   };
 
@@ -85,9 +101,9 @@ export default function EditarCliente() {
         <div className="login-container">
           <h2>Editar Perfil</h2>
 
-          {mensaje && <MensajeAlerta tipo={tipoMensaje} texto={mensaje} />}
+          {mensaje && <MensajeAlerta key={intento} tipo={tipoMensaje} texto={mensaje} />}
 
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} noValidate>
             <input
               type="text"
               placeholder="Nombre"
