@@ -6,5 +6,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    env: {
+      VITE_URL_BACK: 'https://api-vivelas.duckdns.org',
+    },
   },
 });
