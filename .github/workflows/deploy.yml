@@ -20,3 +20,13 @@ jobs:
             cd ~/apps/fullstack-DSW
             git pull origin main
             docker compose up -d --build
+
+with:
+    host: ${{ secrets.HOST }}
+    username: ${{ secrets.USERNAME }}
+    key: ${{ secrets.KEY }}
+    command_timeout: 30m
+    script: |
+      cd ~/apps/fullstack-DSW
+      git pull origin main
+      docker compose up -d --build
