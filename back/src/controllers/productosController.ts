@@ -82,33 +82,17 @@ export const getAllenAlta = async (req: Request, res: Response): Promise<void> =
 
 export const create = async (req: Request, res: Response): Promise<void> => {
   try {
+    // Los datos llegan validados por validarProducto (precio y stock ya son números).
     const { nombreProd, medida, precioProd, stock } = req.body;
     const file = req.file as Express.Multer.File | undefined;
-
-    if (!nombreProd || !precioProd || !stock) {
-      res.status(400).json({ error: "Faltan campos obligatorios" });
-      return;
-    }
-
-    const precioNum = parseFloat(precioProd);
-    if (isNaN(precioNum)) {
-      res.status(400).json({ error: "El precio debe ser un número" });
-      return;
-    }
-
-    const stockNum = parseInt(stock, 10);
-    if (isNaN(stockNum) || stockNum < 0) {
-      res.status(400).json({ error: "El stock debe ser un número entero no negativo" });
-      return;
-    }
 
     const nuevoProducto = productoRepo.create({
       nombreProd,
       medida: medida || null,
-      precioProd: precioNum,
+      precioProd,
       urlImg: file ? `/fotosProductos/${file.filename}` : "",
       deleted: false,
-      stock: stockNum
+      stock
     });
 
     await productoRepo.save(nuevoProducto);
@@ -144,24 +128,9 @@ export const getById = async (req: Request, res: Response): Promise<void> => {
 export const update = async (req: Request, res: Response): Promise<void> => {
   try {
     const { idProd } = req.params;
+    // Los datos llegan validados por validarProducto (precio y stock ya son números).
     const { nombreProd, medida, precioProd, stock } = req.body;
     const file = req.file as Express.Multer.File | undefined;
-
-    if (!nombreProd || !precioProd || !stock) {
-      res.status(400).json({ error: "Faltan campos obligatorios" });
-      return;
-    }
-
-    const precioNum = parseFloat(precioProd);
-    if (isNaN(precioNum)) {
-      res.status(400).json({ error: "El precio debe ser un número válido" });
-      return;
-    }
-    const stockNum = parseInt(stock, 10);
-    if (isNaN(stockNum) || stockNum < 0) {
-      res.status(400).json({ error: "El stock debe ser un número entero no negativo" });
-      return;
-    }
 
     const producto = await productoRepo.findOne({ where: { idProd: Number(idProd) } });
     if (!producto) {
@@ -171,12 +140,12 @@ export const update = async (req: Request, res: Response): Promise<void> => {
 
     producto.nombreProd = nombreProd;
     producto.medida = medida;
-    producto.precioProd = precioNum;
+    producto.precioProd = precioProd;
     if(producto.encargo >0){
-    producto.stock = (stockNum - producto.encargo) > 0 ? (stockNum - producto.encargo) : 0;
-    producto.encargo=(producto.encargo- stockNum) > 0 ? (producto.encargo- stockNum) : 0;}
+    producto.stock = (stock - producto.encargo) > 0 ? (stock - producto.encargo) : 0;
+    producto.encargo=(producto.encargo- stock) > 0 ? (producto.encargo- stock) : 0;}
     else{
-    producto.stock = stockNum;
+    producto.stock = stock;
     }
 
     if (file) {

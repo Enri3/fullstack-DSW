@@ -4,6 +4,7 @@ import path from "path";
 import fs from "fs";
 import { verificarToken } from "../middleware/authMiddleware";
 import { verificarAdmin } from "../middleware/adminMiddleware";
+import { validarProducto } from "../middleware/productosMiddleware";
 import { buscarProducto, getAll,getAllenAlta, getById, create, update, deleteProd, darDeAlta } from "../controllers/productosController";
 
 const router = Router();
@@ -169,7 +170,7 @@ router.get("/", getAll);
  *       500:
  *         description: Error interno del servidor
  */
-router.post("/", verificarToken, verificarAdmin, upload.single("imagen"), create);
+router.post("/", verificarToken, verificarAdmin, upload.single("imagen"), validarProducto, create);
 
 /**
  * @swagger
@@ -241,7 +242,7 @@ router.put("/darDeAlta/:idProd", verificarToken, verificarAdmin, darDeAlta);
  *       500:
  *         description: Error interno del servidor
  */
-router.put("/update/:idProd", verificarToken, verificarAdmin, upload.single("imagen"), update);
+router.put("/update/:idProd", verificarToken, verificarAdmin, upload.single("imagen"), validarProducto, update);
 
 /**
  * @swagger
