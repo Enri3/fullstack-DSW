@@ -45,7 +45,7 @@ import {
   registrarCliente,
   loginCliente,
   cambiarPassword,
-} from '../../src/controllers/authController';
+} from '../../controllers/authController';
 
 describe('authController - Unit Tests', () => {
   let req: Partial<Request>;

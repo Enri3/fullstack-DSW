@@ -61,7 +61,7 @@ import {
   updateProductoCantidad,
   deletePedido,
   crearPreferencia,
-} from '../../src/controllers/pedidosController';
+} from '../../controllers/pedidosController';
 
 describe('pedidosController - Unit Tests', () => {
   let req: Partial<Request>;

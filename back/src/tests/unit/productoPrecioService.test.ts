@@ -28,7 +28,7 @@ jest.mock('../../src/database', () => ({
   },
 }));
 
-import { calcularPrecioProductoParaCliente } from '../../src/services/productoPrecioService';
+import { calcularPrecioProductoParaCliente } from '../../services/productoPrecioService';
 
 describe('productoPrecioService - calcularPrecioProductoParaCliente', () => {
   beforeEach(() => {

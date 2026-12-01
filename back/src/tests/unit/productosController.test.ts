@@ -30,7 +30,7 @@ import {
   getById,
   update,
   deleteProd,
-} from '../../src/controllers/productosController';
+} from '../../controllers/productosController';
 
 describe('productosController - Unit Tests', () => {
   let req: Partial<Request>;
