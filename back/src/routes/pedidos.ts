@@ -1,7 +1,14 @@
 import { Router } from "express";
 import { verificarToken } from "../middleware/authMiddleware";
 import { verificarAdmin } from "../middleware/adminMiddleware";
-import { verificarDuenioPedido, verificarDuenioCliente, verificarEstadoPermitido } from "../middleware/pedidosMiddleware";
+import {
+	verificarDuenioPedido,
+	verificarDuenioCliente,
+	verificarEstadoPermitido,
+	validarCreacionPedido,
+	validarActualizacionPedido,
+	validarCantidadProducto
+} from "../middleware/pedidosMiddleware";
 import {
 	getAll,
 	getById,
@@ -192,7 +199,7 @@ router.get("/:idPedido", verificarToken, verificarDuenioPedido, getById);
  *       500:
  *         description: Error interno del servidor
  */
-router.post("/", verificarToken, verificarEstadoPermitido, create);
+router.post("/", verificarToken, verificarEstadoPermitido, validarCreacionPedido, create);
 
 /**
  * @swagger
@@ -232,7 +239,7 @@ router.post("/", verificarToken, verificarEstadoPermitido, create);
  *       500:
  *         description: Error interno del servidor
  */
-router.put("/:idPedido", verificarToken, verificarDuenioPedido, verificarEstadoPermitido, updateEstado);
+router.put("/:idPedido", verificarToken, verificarDuenioPedido, verificarEstadoPermitido, validarActualizacionPedido, updateEstado);
 
 /**
  * @swagger
@@ -277,7 +284,7 @@ router.put("/:idPedido", verificarToken, verificarDuenioPedido, verificarEstadoP
  *       500:
  *         description: Error interno del servidor
  */
-router.put("/:idPedido/productos/:idProd", verificarToken, verificarDuenioPedido, updateProductoCantidad);
+router.put("/:idPedido/productos/:idProd", verificarToken, verificarDuenioPedido, validarCantidadProducto, updateProductoCantidad);
 
 /**
  * @swagger
