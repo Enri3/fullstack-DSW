@@ -10,7 +10,8 @@
     
     "lib": ["esnext", "dom", "dom.iterable"], 
 
-  
+    "types": ["vitest/globals"],
+    
     "sourceMap": true,
     "declaration": true,
     "declarationMap": true,
