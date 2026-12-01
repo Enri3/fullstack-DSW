@@ -8,13 +8,13 @@ const mockProductoRepo = {
   createQueryBuilder: jest.fn(),
 };
 
-jest.mock('../../src/database', () => ({
+jest.mock('../../database', () => ({
   AppDataSource: {
     getRepository: jest.fn(() => mockProductoRepo),
   },
 }));
 
-jest.mock('../../src/services/productoPrecioService', () => ({
+jest.mock('../../services/productoPrecioService', () => ({
   calcularPrecioProductoParaCliente: jest.fn().mockResolvedValue({
     precioBaseProd: 10000,
     precioFinalProd: 8500,

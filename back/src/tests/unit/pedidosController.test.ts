@@ -22,7 +22,7 @@ const mockProductoRepo = {
   save: jest.fn(),
 };
 
-jest.mock('../../src/database', () => ({
+jest.mock('../../database', () => ({
   AppDataSource: {
     getRepository: jest.fn((entity: any) => {
       const name = typeof entity === 'function' ? entity.name : String(entity);

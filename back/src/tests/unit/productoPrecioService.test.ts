@@ -11,7 +11,7 @@ const mockProductoDescuentoRepo = {
   createQueryBuilder: jest.fn(() => mockQueryBuilder),
 };
 
-jest.mock('../../src/database', () => ({
+jest.mock('../../database', () => ({
   AppDataSource: {
     getRepository: jest.fn((entity: any) => {
     let name: String;
