@@ -23,17 +23,8 @@ export const getAllClientes = async (req: Request, res: Response): Promise<void>
 };
 
 export const registrarCliente = async (req: Request, res: Response): Promise<void> => {
+  // Los datos llegan validados por validarRegistro.
   const { nombreCli, apellido, direccion, email, password, captcha } = req.body;
-
-  if (!nombreCli || !email || !password || !direccion) {
-    res.status(400).json({ message: "Faltan completar campos obligatorios" });
-    return;
-  }
-
-  if (!captcha) {
-    res.status(400).json({ message: "Captcha requerido" });
-    return;
-  }
 
   try {
     const captchaVerify = await axios.post(
@@ -91,12 +82,8 @@ export const registrarCliente = async (req: Request, res: Response): Promise<voi
 };
 
 export const loginCliente = async (req: Request, res: Response): Promise<void> => {
+  // Los datos llegan validados por validarLogin.
   const { email, password, captcha } = req.body;
-
-  if (!captcha) {
-    res.status(400).json({ message: "Captcha requerido" });
-    return;
-  }
 
   try {
     const captchaVerify = await axios.post(
@@ -169,12 +156,8 @@ export const editarCliente = async (req: Request, res: Response): Promise<void> 
 };
 
 export const eliminarClientes = async (req: Request, res: Response): Promise<void> => {
+  // Los datos llegan validados por validarArrayNoVacio.
   const { ids } = req.body;
-
-  if (!ids || !Array.isArray(ids) || ids.length === 0) {
-    res.status(400).json({ message: "Debe enviar un array de IDs válido" });
-    return;
-  }
 
   try {
     const result = await clienteRepo.delete(ids);
@@ -187,19 +170,14 @@ export const eliminarClientes = async (req: Request, res: Response): Promise<voi
 };
 
 export const cambiarTipoClientes = async (req: Request, res: Response): Promise<void> => {
+  // Los datos llegan validados por validarCambioTipo (idTipoCli ya es número).
   const { ids, idTipoCli } = req.body;
-
-  const idTipoClienteNumerico = Number(idTipoCli);
-  if (!ids || !Array.isArray(ids) || ids.length === 0 || Number.isNaN(idTipoClienteNumerico)) {
-    res.status(400).json({ message: "Debe enviar ids e idTipoCli validos" });
-    return;
-  }
 
   try {
     const result = await clienteRepo
       .createQueryBuilder()
       .update(Cliente)
-      .set({ idTipoCli: idTipoClienteNumerico })
+      .set({ idTipoCli })
       .whereInIds(ids)
       .execute();
 
@@ -215,12 +193,8 @@ export const cambiarTipoClientes = async (req: Request, res: Response): Promise<
 export const cambiarPassword = async (req: Request, res: Response): Promise<void> => {
   // La contraseña que se cambia es siempre la del cliente del token.
   const idCli = Number((req as any).usuario.id);
+  // Los datos llegan validados por validarCambioPassword.
   const { passwordAnterior, passwordNueva } = req.body;
-
-  if (!passwordAnterior || !passwordNueva) {
-    res.status(400).json({ message: "Faltan datos requeridos" });
-    return;
-  }
 
   try {
     const cliente = await clienteRepo.findOne({ where: { idCli } });

@@ -2,6 +2,8 @@ import { Router } from "express";
 import { buscarClienteFiltro, getAllClientes, registrarCliente, loginCliente, editarCliente, eliminarClientes, cambiarPassword, cambiarTipoClientes } from "../controllers/authController";
 import { verificarToken } from "../middleware/authMiddleware";
 import { verificarAdmin } from "../middleware/adminMiddleware";
+import { validarRegistro, validarLogin, validarCambioPassword, validarCambioTipo } from "../middleware/clientesMiddleware";
+import { validarArrayNoVacio } from "../middleware/comunesMiddleware";
 
 const router = Router();
 
@@ -34,7 +36,7 @@ const router = Router();
  *       500:
  *         description: Error interno del servidor
  */
-router.post("/register", registrarCliente);
+router.post("/register", validarRegistro, registrarCliente);
 
 /**
  * @swagger
@@ -65,7 +67,7 @@ router.post("/register", registrarCliente);
  *       500:
  *         description: Error interno del servidor
  */
-router.post("/login", loginCliente);
+router.post("/login", validarLogin, loginCliente);
 
 /**
  * @swagger
@@ -151,9 +153,9 @@ router.put("/edit", verificarToken, editarCliente);
  *       500:
  *         description: Error interno del servidor
  */
-router.delete("/eliminar-multiple", verificarToken, verificarAdmin, eliminarClientes);
+router.delete("/eliminar-multiple", verificarToken, verificarAdmin, validarArrayNoVacio("ids", "Debe enviar un array de IDs válido"), eliminarClientes);
 
-router.put("/cambiar-tipo-multiple", verificarToken, verificarAdmin, cambiarTipoClientes);
+router.put("/cambiar-tipo-multiple", verificarToken, verificarAdmin, validarCambioTipo, cambiarTipoClientes);
 
 /**
  * @swagger
@@ -183,7 +185,7 @@ router.put("/cambiar-tipo-multiple", verificarToken, verificarAdmin, cambiarTipo
  *       500:
  *         description: Error interno del servidor
  */
-router.put("/cambiar-password", verificarToken, cambiarPassword);
+router.put("/cambiar-password", verificarToken, validarCambioPassword, cambiarPassword);
 
 /**
  * @swagger
