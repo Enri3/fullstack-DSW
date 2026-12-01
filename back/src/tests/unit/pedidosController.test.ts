@@ -42,12 +42,12 @@ jest.mock('mercadopago', () => ({
   Payment: jest.fn(),
 }));
 
-jest.mock('../../src/config/mercadopago', () => ({
+jest.mock('../../config/mercadopago', () => ({
   __esModule: true,
   default: {},
 }));
 
-jest.mock('../../src/services/productoPrecioService', () => ({
+jest.mock('../../services/productoPrecioService', () => ({
   calcularPrecioProductoParaCliente: jest.fn().mockResolvedValue({
     precioBaseProd: 10000,
     precioFinalProd: 9000,
