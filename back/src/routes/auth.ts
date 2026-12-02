@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { buscarClienteFiltro, getAllClientes, registrarCliente, loginCliente, editarCliente, eliminarClientes, cambiarPassword, cambiarTipoClientes } from "../controllers/authController";
+import { buscarClienteFiltro, getAllClientes, registrarCliente, loginCliente, editarCliente, eliminarClientes, cambiarPassword, cambiarTipoClientes, darDeAltaClientes } from "../controllers/authController";
 import { verificarToken } from "../middleware/authMiddleware";
 import { verificarAdmin } from "../middleware/adminMiddleware";
 import { validarRegistro, validarLogin, validarCambioPassword, validarCambioTipo } from "../middleware/clientesMiddleware";
@@ -130,7 +130,7 @@ router.put("/edit", verificarToken, editarCliente);
  * /auth/eliminar-multiple:
  *   delete:
  *     tags: [Auth]
- *     summary: Eliminar multiples clientes por ID
+ *     summary: Dar de baja (borrado lógico) múltiples clientes por ID
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -141,7 +141,7 @@ router.put("/edit", verificarToken, editarCliente);
  *             $ref: '#/components/schemas/AuthEliminarMultipleRequest'
  *     responses:
  *       200:
- *         description: Clientes eliminados correctamente
+ *         description: Clientes dados de baja correctamente
  *         content:
  *           application/json:
  *             schema:
@@ -153,8 +153,37 @@ router.put("/edit", verificarToken, editarCliente);
  *       500:
  *         description: Error interno del servidor
  */
-router.delete("/eliminar-multiple", verificarToken, verificarAdmin, validarArrayNoVacio("ids", "Debe enviar un array de IDs válido"), eliminarClientes);
+router.delete( "/eliminar-multiple", verificarToken, verificarAdmin, validarArrayNoVacio("ids", "Debe enviar un array de IDs válido"), eliminarClientes);
 
+/**
+ * @swagger
+ * /auth/dar-de-alta-multiple:
+ *   put:
+ *     tags: [Auth]
+ *     summary: Dar de alta múltiples clientes por ID
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/AuthDarDeAltaMultipleRequest'
+ *     responses:
+ *       200:
+ *         description: Clientes dados de alta correctamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *       400:
+ *         description: Body invalido
+ *       403:
+ *         description: Solo administradores
+ *       500:
+ *         description: Error interno del servidor
+ */
+router.put("/dar-de-alta-multiple", verificarToken, verificarAdmin, validarArrayNoVacio("ids", "Debe enviar un array de IDs válido"), darDeAltaClientes);
 router.put("/cambiar-tipo-multiple", verificarToken, verificarAdmin, validarCambioTipo, cambiarTipoClientes);
 
 /**

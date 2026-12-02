@@ -75,6 +75,34 @@ export const deleteMultipleClientes = async (ids: number[]) => {
   }
 };
 
+export const darDeAltaMultipleClientes = async (ids: number[]) => {
+
+  const token = localStorage.getItem("token");
+
+  try {
+    const res = await fetch(`${API_URL}/dar-de-alta-multiple`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({ ids }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.message || "Error al dar de alta clientes");
+    }
+
+    return data;
+
+  } catch (error: any) {
+    console.error("Error en darDeAltaMultipleClientes:", error);
+    throw error;
+  }
+};
+
 export const cambiarTipoMultipleClientes = async (ids: number[], idTipoCli: number) => {
 
   const token = localStorage.getItem("token");

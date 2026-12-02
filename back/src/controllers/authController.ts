@@ -11,11 +11,12 @@ export const getAllClientes = async (req: Request, res: Response): Promise<void>
   try {
     const clientes = await clienteRepo
       .createQueryBuilder("cliente")
-      .select(["cliente.idCli", "cliente.nombreCli", "cliente.apellido", "cliente.email", "cliente.direccion", "cliente.idTipoCli"])
+      .select(["cliente.idCli", "cliente.nombreCli", "cliente.apellido", "cliente.email", "cliente.direccion", "cliente.idTipoCli", "cliente.activo"])
       .where("cliente.idTipoCli != :tipo", { tipo: 1 })
       .getMany();
 
     res.json(clientes);
+    
   } catch (error: any) {
     console.error("Error al obtener clientes:", error.message || error);
     res.status(500).json({ message: "Error al obtener clientes" });
@@ -102,9 +103,15 @@ export const loginCliente = async (req: Request, res: Response): Promise<void> =
       return;
     }
 
-    const cliente = await clienteRepo.findOne({ where: { email } });
+    const cliente = await clienteRepo.findOne({ where: { email }});
+    console.log("Cliente desde BD:", cliente);
 
+    if(cliente?.activo === false) {
+      res.status(400).json({ message: "El cliente fue dado de baja" });
+      return;
+    }
     if (!cliente) {
+      
       res.status(400).json({ message: "El mail ingresado no existe" });
       return;
     }
@@ -160,12 +167,26 @@ export const eliminarClientes = async (req: Request, res: Response): Promise<voi
   const { ids } = req.body;
 
   try {
-    const result = await clienteRepo.delete(ids);
+    const result = await clienteRepo.update(ids, { activo: false });
     const afectados = result.affected || 0;
-    res.json({ message: `Se eliminaron ${afectados} clientes correctamente.` });
+    res.json({ message: `Se dieron de baja ${afectados} clientes correctamente.` });
   } catch (error: any) {
-    console.error("Error al eliminar clientes:", error.message || error);
-    res.status(500).json({ message: "Error al eliminar clientes" });
+    console.error("Error al dar de baja clientes:", error.message || error);
+    res.status(500).json({ message: "Error al dar de baja clientes" });
+  }
+};
+
+export const darDeAltaClientes = async (req: Request, res: Response): Promise<void> => {
+  // Los datos llegan validados por validarArrayNoVacio.
+  const { ids } = req.body;
+
+  try {
+    const result = await clienteRepo.update(ids, { activo: true });
+    const afectados = result.affected || 0;
+    res.json({ message: `Se dieron de alta ${afectados} clientes correctamente.` });
+  } catch (error: any) {
+    console.error("Error al dar de alta clientes:", error.message || error);
+    res.status(500).json({ message: "Error al dar de alta clientes" });
   }
 };
 
@@ -227,13 +248,13 @@ export const buscarClienteFiltro = async (req: Request, res: Response): Promise<
     if (!criterioFiltro || criterioFiltro.trim() === "") {
       clientes = await clienteRepo
         .createQueryBuilder("cliente")
-        .select(["cliente.idCli", "cliente.nombreCli", "cliente.apellido", "cliente.email", "cliente.direccion", "cliente.idTipoCli"])
+        .select(["cliente.idCli", "cliente.nombreCli", "cliente.apellido", "cliente.email", "cliente.direccion", "cliente.idTipoCli", "cliente.activo"])
         .where("cliente.idTipoCli != :tipo", { tipo: 1 })
         .getMany();
     } else {
       clientes = await clienteRepo
         .createQueryBuilder("cliente")
-        .select(["cliente.idCli", "cliente.nombreCli", "cliente.apellido", "cliente.email", "cliente.direccion", "cliente.idTipoCli"])
+        .select(["cliente.idCli", "cliente.nombreCli", "cliente.apellido", "cliente.email", "cliente.direccion", "cliente.idTipoCli", "cliente.activo"])
         .where("cliente.idTipoCli != :tipo", { tipo: 1 })
         .andWhere("(cliente.nombreCli LIKE :q OR cliente.email LIKE :q)", { q: `%${criterioFiltro}%` })
         .getMany();

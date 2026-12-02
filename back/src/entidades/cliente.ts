@@ -27,6 +27,9 @@ export class Cliente {
   @Column()
   idTipoCli!: number;
 
+  @Column({ type: "boolean", default: true })
+  activo!: boolean;
+
   @OneToMany(() => Pedido, pedido => pedido.cliente)
   pedidos!: Pedido[];
 }

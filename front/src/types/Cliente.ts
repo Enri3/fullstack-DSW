@@ -7,6 +7,7 @@ export interface Cliente {
   password: string;
   idTipoCli: number;
   creado_en: Date;
+  activo: boolean;
 }
 
 export const clienteVacio: Cliente = {
@@ -18,4 +19,5 @@ export const clienteVacio: Cliente = {
   password: "",
   idTipoCli: 0,
   creado_en: new Date(),
+  activo: true,
 };

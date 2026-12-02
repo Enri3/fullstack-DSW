@@ -29,6 +29,39 @@
     border-bottom: 1px solid var(--color-borde-suave);
 }
 
+.filtros-estado-clientes {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.btn-filtro-estado {
+    flex: 1;
+    padding: 10px 20px;
+    border: 1px solid var(--color-accent);
+    border-radius: 6px;
+    background-color: white;
+    color: var(--color-accent);
+    cursor: pointer;
+    font: inherit;
+}
+
+.btn-filtro-estado.seleccionado {
+    background-color: var(--color-accent);
+    color: white;
+}
+
+.btn-filtro-estado:focus-visible {
+    outline: 2px solid var(--color-texto-principal);
+    outline-offset: 2px;
+}
+
+.ayuda-filtro-estado {
+    margin: -10px 0 20px;
+    color: #666;
+    font-size: 0.9em;
+}
+
 .input-busqueda-clientes {
     width: 100%;
     padding: 12px 15px;
@@ -96,6 +129,24 @@
 }
 
 .btn-delete-selected:disabled {
+    background-color: #e0e0e0;
+    border-color: #ccc;
+    color: #a0a0a0;
+    cursor: not-allowed;
+}
+
+.btn-dar-de-alta-selected {
+    background-color: #a37a3c;
+    border-color: #a37a3c;
+    color: white;
+}
+
+.btn-dar-de-alta-selected:hover:not(:disabled) {
+    background-color: #9a825e;
+    border-color: #9a825e;
+}
+
+.btn-dar-de-alta-selected:disabled {
     background-color: #e0e0e0;
     border-color: #ccc;
     color: #a0a0a0;

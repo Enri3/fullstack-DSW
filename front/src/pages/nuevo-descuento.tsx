@@ -155,9 +155,15 @@ export default function NuevoDescuento() {
         />
 
 
-        <button type="submit" className="btn-registrar " disabled={loading}>
-          {loading ? "Creando..." : "Crear descuento"}
-        </button>
+        <div className="acciones-descuento">
+          <button type="button" className="btn-registrar" onClick={() => navigate("/gestion-descuentos")}>
+            Volver atrás
+          </button>
+          <button type="submit" className="btn-registrar" disabled={loading}>
+            {loading ? "Creando..." : "Crear descuento"}
+          </button>
+        </div>
+        
       </form>
     </div>
   </>

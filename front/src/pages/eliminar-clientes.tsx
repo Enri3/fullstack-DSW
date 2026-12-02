@@ -3,7 +3,7 @@ import HeaderAdmin from "../components/header_admin";
 import MensajeAlerta from "../components/mensajesAlerta";
 import { usarNotificacion } from "../mensajes/usarNotificacion";
 import type { Cliente } from "../types/Cliente";
-import { cambiarTipoMultipleClientes, deleteMultipleClientes, buscarClienteFiltro } from "../services/authService";
+import { cambiarTipoMultipleClientes, darDeAltaMultipleClientes, deleteMultipleClientes, buscarClienteFiltro } from "../services/authService";
 import { getTiposClientes, type TipoClienteOption } from "../services/tipo_usuarioService";
 import "../assets/styles/eliminarClientes.css";
 import BuscadorCliente from "../components/buscadorCliente";
@@ -15,16 +15,23 @@ export default function EliminarClientes() {
     const [clientesSeleccionados, setClientesSeleccionados] = useState<number[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>("");
-    const [mostrarConfirmacion, setMostrarConfirmacion] = useState(false);
+    const [filtroEstado, setFiltroEstado] = useState<"activos" | "inactivos">("activos");
+    const [accionConfirmacion, setAccionConfirmacion] = useState<"eliminar" | "alta" | null>(null);
     const [eliminando, setEliminando] = useState(false);
     const [tiposCliente, setTiposCliente] = useState<TipoClienteOption[]>([]);
     const [mostrarModalTipo, setMostrarModalTipo] = useState(false);
     const [idTipoSeleccionado, setIdTipoSeleccionado] = useState<string>("");
     const [actualizandoTipo, setActualizandoTipo] = useState(false);
+    const [dandoDeAlta, setDandoDeAlta] = useState(false);
+
+    const clientesFiltrados = useMemo(
+        () => clientes.filter((cliente) => cliente.activo === (filtroEstado === "activos")),
+        [clientes, filtroEstado]
+    );
 
     const todosSeleccionados = useMemo(
-        () => clientes.length > 0 && clientesSeleccionados.length === clientes.length,
-        [clientes.length, clientesSeleccionados.length]
+        () => clientesFiltrados.length > 0 && clientesSeleccionados.length === clientesFiltrados.length,
+        [clientesFiltrados.length, clientesSeleccionados.length]
     );
 
     const tipoNombrePorId = useMemo(() => {
@@ -35,9 +42,10 @@ export default function EliminarClientes() {
         return mapa;
     }, [tiposCliente]);
 
-    const puedeEliminar = clientesSeleccionados.length > 0 && !loading && !eliminando;
-    const puedeCambiarTipo = clientesSeleccionados.length > 0 && !loading && !eliminando && !actualizandoTipo && tiposCliente.length > 0;
-    const operacionEnCurso = eliminando || actualizandoTipo;
+    const operacionEnCurso = eliminando || dandoDeAlta || actualizandoTipo;
+    const puedeEliminar = filtroEstado === "activos" && clientesSeleccionados.length > 0 && !loading && !operacionEnCurso;
+    const puedeDarDeAlta = filtroEstado === "inactivos" && clientesSeleccionados.length > 0 && !loading && !operacionEnCurso;
+    const puedeCambiarTipo = filtroEstado === "activos" && clientesSeleccionados.length > 0 && !loading && !operacionEnCurso && tiposCliente.length > 0;
     
     const toggleSeleccion = (id: number) => {
         setClientesSeleccionados((prev) =>
@@ -49,22 +57,66 @@ export default function EliminarClientes() {
         if (todosSeleccionados) {
         setClientesSeleccionados([]);
         } else {
-        setClientesSeleccionados(clientes.map((c) => c.idCli));
+        setClientesSeleccionados(clientesFiltrados.map((c) => c.idCli));
         }
     };
 
+    const cambiarFiltroEstado = (estado: "activos" | "inactivos") => {
+        setFiltroEstado(estado);
+        setClientesSeleccionados([]);
+    };
+
+    const handleDarDeAltaSeleccionados = () => {
+        if (clientesSeleccionados.length === 0) {
+            mostrarError("Seleccioná al menos un cliente para dar de alta");
+            return;
+        }
+
+        setAccionConfirmacion("alta");
+    }
+    const confirmarDarDeAltaSeleccionados = async () => {
+        if (clientesSeleccionados.length === 0) {
+            setAccionConfirmacion(null);
+            return;
+        }
+        try {
+            setDandoDeAlta(true);
+            await darDeAltaMultipleClientes(clientesSeleccionados);
+
+            if (clientesSeleccionados.length === 1) {
+                mostrarExito("Se ha dado de alta 1 cliente correctamente.");
+            } else {
+                mostrarExito("Se han dado de alta " + clientesSeleccionados.length + " clientes correctamente.");
+            }
+            
+            setClientes((prev) =>
+                prev.map((cliente) =>
+                    clientesSeleccionados.includes(cliente.idCli)
+                        ? { ...cliente, activo: true }
+                        : cliente
+                )
+            );
+            setClientesSeleccionados([]);
+            setAccionConfirmacion(null);
+        } catch (error) {
+            const mensaje = error instanceof Error ? error.message : "No se pudo conectar con el servidor";
+            mostrarError(mensaje);
+        } finally {
+            setDandoDeAlta(false);
+        }
+    };
     const handleEliminarSeleccionados = () => {
     if (clientesSeleccionados.length === 0) {
         mostrarError("Seleccioná al menos un cliente para eliminar");
         return;
     }
 
-    setMostrarConfirmacion(true);
+    setAccionConfirmacion("eliminar");
     };
 
     const confirmarEliminarSeleccionados = async () => {
     if (clientesSeleccionados.length === 0) {
-        setMostrarConfirmacion(false);
+        setAccionConfirmacion(null);
         return;
     }
 
@@ -79,10 +131,14 @@ export default function EliminarClientes() {
             }
             
             setClientes((prev) =>
-            prev.filter((c) => !clientesSeleccionados.includes(c.idCli))
+                prev.map((cliente) =>
+                    clientesSeleccionados.includes(cliente.idCli)
+                        ? { ...cliente, activo: false }
+                        : cliente
+                )
             );
             setClientesSeleccionados([]);
-            setMostrarConfirmacion(false);
+            setAccionConfirmacion(null);
         } catch (error) {
             const mensaje = error instanceof Error ? error.message : "No se pudo conectar con el servidor";
             mostrarError(mensaje);
@@ -91,9 +147,9 @@ export default function EliminarClientes() {
         }
     };
 
-    const cancelarEliminarSeleccionados = () => {
-        if (eliminando) return;
-        setMostrarConfirmacion(false);
+    const cancelarConfirmacion = () => {
+        if (operacionEnCurso) return;
+        setAccionConfirmacion(null);
     };
 
     const abrirModalCambiarTipo = () => {
@@ -164,22 +220,22 @@ export default function EliminarClientes() {
     };
 
         useEffect(() => {
-                setClientesSeleccionados((prev) => prev.filter((id) => clientes.some((c) => c.idCli === id)));
-        }, [clientes]);
+                setClientesSeleccionados((prev) => prev.filter((id) => clientesFiltrados.some((c) => c.idCli === id)));
+        }, [clientesFiltrados]);
 
         useEffect(() => {
-                                if (!mostrarConfirmacion && !mostrarModalTipo) return;
+                                if (!accionConfirmacion && !mostrarModalTipo) return;
 
                 const manejarTeclaEscape = (event: KeyboardEvent) => {
                                                 if (event.key === "Escape" && !operacionEnCurso) {
-                                                                setMostrarConfirmacion(false);
+                                                                setAccionConfirmacion(null);
                                                                 setMostrarModalTipo(false);
                         }
                 };
 
                 window.addEventListener("keydown", manejarTeclaEscape);
                 return () => window.removeEventListener("keydown", manejarTeclaEscape);
-                }, [mostrarConfirmacion, mostrarModalTipo, operacionEnCurso]);
+                }, [accionConfirmacion, mostrarModalTipo, operacionEnCurso]);
 
       useEffect(() => {
         const fetchClientes = async () => {
@@ -216,8 +272,27 @@ export default function EliminarClientes() {
         <div className="admin-page-container">
             <h2 className="admin-page-title">Panel de Administración - Clientes</h2>
             
+            <div className="filtros-estado-clientes" role="group" aria-label="Filtrar clientes por estado">
+                <button
+                    type="button"
+                    className={filtroEstado === "activos" ? "btn-filtro-estado seleccionado" : "btn-filtro-estado"}
+                    onClick={() => cambiarFiltroEstado("activos")}
+                    aria-pressed={filtroEstado === "activos"}
+                >
+                    Activos
+                </button>
+                <button
+                    type="button"
+                    className={filtroEstado === "inactivos" ? "btn-filtro-estado seleccionado" : "btn-filtro-estado"}
+                    onClick={() => cambiarFiltroEstado("inactivos")}
+                    aria-pressed={filtroEstado === "inactivos"}
+                >
+                    Inactivos
+                </button>
+            </div>
+
                 <BuscadorCliente onResultados={setClientes} setLoading={setLoading} />
-            
+            <p className="ayuda-filtro-estado">La búsqueda muestra solo clientes {filtroEstado}.</p>
 
             {loading && <p className="text-gray-500 mt-3 text-center">Buscando...</p>}
 
@@ -226,30 +301,45 @@ export default function EliminarClientes() {
             )}
             
             <div className="admin-actions-bar">
-                <button
-                    onClick={abrirModalCambiarTipo}
-                    className="btn-change-type"
-                    disabled={!puedeCambiarTipo}
-                    aria-disabled={!puedeCambiarTipo}
-                >
-                    {actualizandoTipo ? "Cambiando tipo..." : `Cambiar tipo (${clientesSeleccionados.length})`}
-                </button>
-                <button
-                    onClick={handleEliminarSeleccionados}
-                    className="btn-delete-selected"
-                    disabled={!puedeEliminar}
-                    aria-disabled={!puedeEliminar}
-                >
-                    {eliminando ? "Eliminando..." : `Eliminar seleccionados (${clientesSeleccionados.length})`}
-                </button>
+                {filtroEstado === "activos" ? (
+                    <>
+                        <button
+                            onClick={abrirModalCambiarTipo}
+                            className="btn-change-type"
+                            disabled={!puedeCambiarTipo}
+                            aria-disabled={!puedeCambiarTipo}
+                        >
+                            {actualizandoTipo ? "Cambiando tipo..." : `Cambiar tipo (${clientesSeleccionados.length})`}
+                        </button>
+                        <button
+                            onClick={handleEliminarSeleccionados}
+                            className="btn-delete-selected"
+                            disabled={!puedeEliminar}
+                            aria-disabled={!puedeEliminar}
+                        >
+                            {eliminando ? "Dando de baja..." : `Dar de baja seleccionados (${clientesSeleccionados.length})`}
+                        </button>
+                    </>
+                ) : (
+                    <button
+                        onClick={handleDarDeAltaSeleccionados}
+                        className="btn-dar-de-alta-selected"
+                        disabled={!puedeDarDeAlta}
+                        aria-disabled={!puedeDarDeAlta}
+                    >
+                        {dandoDeAlta ? "Dando de alta..." : `Dar de alta seleccionados (${clientesSeleccionados.length})`}
+                    </button>
+                )}
             </div>
 
 
-            {(!loading && clientes.length === 0) && (
-                <p className="no-data-message">No se encontraron clientes que coincidan con la búsqueda.</p>
+            {(!loading && clientesFiltrados.length === 0) && (
+                <p className="no-data-message">
+                    No se encontraron clientes {filtroEstado} que coincidan con la búsqueda.
+                </p>
             )}
 
-            {!loading && clientes.length > 0 && (
+            {!loading && clientesFiltrados.length > 0 && (
                 <table className="admin-table" aria-label="Listado de clientes">
                     <thead>
                         <tr>
@@ -268,10 +358,11 @@ export default function EliminarClientes() {
                             <th>Email</th>
                             <th>Tipo Cliente</th>
                             <th>ID</th>
+                            <th>Estado</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {clientes.map((cliente) => (
+                        {clientesFiltrados.map((cliente) => (
                             <tr key={(cliente.idCli)}>
                                 <td className="td-checkbox">
                                     <input
@@ -287,6 +378,7 @@ export default function EliminarClientes() {
                                 <td>{cliente.email}</td>
                                 <td>{tipoNombrePorId.get(cliente.idTipoCli) || `ID ${cliente.idTipoCli}`}</td>
                                 <td>{cliente.idCli}</td>
+                                <td>{cliente.activo ? "Activo" : "Inactivo"}</td>
                             </tr>
                         ))}
                     </tbody>
@@ -294,8 +386,8 @@ export default function EliminarClientes() {
             )}
         </div>
 
-        {mostrarConfirmacion && (
-            <div className="modal-overlay" onClick={cancelarEliminarSeleccionados}>
+        {accionConfirmacion && (
+            <div className="modal-overlay" onClick={cancelarConfirmacion}>
                 <div
                     className="modal-confirmacion"
                     onClick={(e) => e.stopPropagation()}
@@ -304,26 +396,40 @@ export default function EliminarClientes() {
                     aria-labelledby="modal-eliminar-clientes-titulo"
                     aria-describedby="modal-eliminar-clientes-descripcion"
                 >
-                    <h2 id="modal-eliminar-clientes-titulo">¿Estás seguro de que quieres eliminar estos clientes?</h2>
+                    <h2 id="modal-eliminar-clientes-titulo">
+                        {accionConfirmacion === "alta"
+                            ? "¿Estás seguro de que quieres dar de alta estos clientes?"
+                            : "¿Estás seguro de que quieres dar de baja estos clientes?"}
+                    </h2>
                     <p id="modal-eliminar-clientes-descripcion">
-                        {clientesSeleccionados.length === 1 ? "Se va a eliminar " : "Se van a eliminar "}
+                        {accionConfirmacion === "alta"
+                            ? "Se dará de alta "
+                            : clientesSeleccionados.length === 1 ? "Se dará de baja " : "Se darán de baja "}
                         <strong>{clientesSeleccionados.length}</strong>
-                        {clientesSeleccionados.length === 1 ? " cliente" : " clientes"}.
+                        {clientesSeleccionados.length === 1 ? " cliente." : " clientes."}
                     </p>
                     <div className="modal-botones">
                         <button
                             type="button"
                             className="modal-btn-confirmar"
-                            onClick={() => void confirmarEliminarSeleccionados()}
-                            disabled={eliminando}
+                            onClick={() => void (
+                                accionConfirmacion === "alta"
+                                    ? confirmarDarDeAltaSeleccionados()
+                                    : confirmarEliminarSeleccionados()
+                            )}
+                            disabled={operacionEnCurso}
                         >
-                            {eliminando ? "Eliminando..." : "Sí, eliminar"}
+                            {dandoDeAlta
+                                ? "Dando de alta..."
+                                : eliminando
+                                    ? "Dando de baja..."
+                                    : accionConfirmacion === "alta" ? "Sí, dar de alta" : "Sí, dar de baja"}
                         </button>
                         <button
                             type="button"
                             className="modal-btn-cancelar"
-                            onClick={cancelarEliminarSeleccionados}
-                            disabled={eliminando}
+                            onClick={cancelarConfirmacion}
+                            disabled={operacionEnCurso}
                         >
                             Cancelar
                         </button>
