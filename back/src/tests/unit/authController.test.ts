@@ -48,11 +48,14 @@ import {
 } from '../../controllers/authController';
 
 describe('authController - Unit Tests', () => {
-  let req: Partial<Request>;
+  let req: any;
   let res: Partial<Response>;
 
   beforeEach(() => {
-    req = { body: {} };
+    req = {
+      body: {},
+      usuario: { id: 1, tipo: 2 },
+    };
     res = {
       status: jest.fn().mockReturnThis(),
       json: jest.fn().mockReturnThis(),
@@ -61,13 +64,22 @@ describe('authController - Unit Tests', () => {
   });
 
   describe('registrarCliente', () => {
-    it('debe devolver 400 si faltan campos obligatorios', async () => {
-      req.body = { nombreCli: 'Cliente', email: 'cliente@vivelas.com' };
+    it('debe devolver 400 si el correo ya está registrado', async () => {
+      req.body = {
+        nombreCli: 'Cliente',
+        apellido: 'Cliente',
+        direccion: 'Jujuy 2115',
+        email: 'cliente@vivelas.com',
+        password: '1234',
+        captcha: 'token-valido',
+      };
+      (axios.post as jest.Mock).mockResolvedValue({ data: { success: true } });
+      mockClienteRepo.findOne.mockResolvedValue({ idCli: 5, email: 'cliente@vivelas.com' });
 
       await registrarCliente(req as Request, res as Response);
 
       expect(res.status).toHaveBeenCalledWith(400);
-      expect(res.json).toHaveBeenCalledWith({ message: 'Faltan completar campos obligatorios' });
+      expect(mockClienteRepo.save).not.toHaveBeenCalled();
     });
 
     it('debe devolver 400 si el captcha falla en Google reCAPTCHA', async () => {

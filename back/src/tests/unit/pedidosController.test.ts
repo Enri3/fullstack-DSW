@@ -64,11 +64,15 @@ import {
 } from '../../controllers/pedidosController';
 
 describe('pedidosController - Unit Tests', () => {
-  let req: Partial<Request>;
+  let req: any;
   let res: Partial<Response>;
 
   beforeEach(() => {
-    req = { body: {}, params: {} };
+    req = {
+      body: {},
+      params: {},
+      usuario: { id: 1, tipo: 2 },
+    };
     res = {
       status: jest.fn().mockReturnThis(),
       json: jest.fn().mockReturnThis(),
@@ -80,17 +84,24 @@ describe('pedidosController - Unit Tests', () => {
   });
 
   describe('create', () => {
-    it('debe devolver 400 si faltan datos obligatorios', async () => {
-      req.body = { idCli: 1, estadoPedido: 'enCarrito', productos: [] };
+    it('debe devolver 404 si alguno de los productos enviados no existe en la base de datos', async () => {
+      req.body = {
+        estadoPedido: 'enCarrito',
+        productos: [{ idProd: 999, cantidadProdPed: 2 }],
+      };
+
+      mockPedidoRepo.findOne.mockResolvedValue(null);
+      mockPedidoRepo.create.mockReturnValue({ idPedido: 50, idCli: 1, estadoPedido: 'enCarrito' });
+      mockPedidoRepo.save.mockResolvedValue({ idPedido: 50, idCli: 1, estadoPedido: 'enCarrito' });
+      mockProductoRepo.findOne.mockResolvedValue(null);
 
       await create(req as Request, res as Response);
 
-      expect(res.status).toHaveBeenCalledWith(400);
+      expect(res.status).toHaveBeenCalledWith(404);
     });
 
     it('debe crear pedido, reservar stock y registrar encargo si la cantidad supera el stock actual', async () => {
       req.body = {
-        idCli: 1,
         estadoPedido: 'enCarrito',
         productos: [{ idProd: 10, cantidadProdPed: 5 }],
       };
@@ -105,7 +116,6 @@ describe('pedidosController - Unit Tests', () => {
 
       await create(req as Request, res as Response);
 
-      // Tenía 3 en stock y pidieron 5 -> stock queda en 0 y encargo sube a 2
       expect(productoDB.stock).toBe(0);
       expect(productoDB.encargo).toBe(2);
       expect(mockProductoRepo.save).toHaveBeenCalledWith(productoDB);
