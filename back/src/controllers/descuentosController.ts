@@ -78,7 +78,7 @@ export const addDescuento = async (req:Request, res:Response): Promise<void> => 
     res.status(200).json({ message: "Descuento creado y asociado correctamente", idDesc });
   } catch (error: any) {
     console.error("Error en addDescuento:", error.message || error);
-    res.status(500).json({ message: "Error interno al agregar el descuento" });
+    res.status(500).json({ message: "Lo sentimos, hubo un error al registrar el descuento. Intentá nuevamente más tarde." });
   }
 }
 
@@ -93,7 +93,6 @@ export const buscarDescuentoFiltro = async (req: Request, res: Response): Promis
       .innerJoinAndSelect("pd.producto", "producto")
       .innerJoinAndSelect("pd.descuento", "descuento")
       .where("producto.deleted = false")
-      //para no mostrar descuentos futuros descomentar la siguiente línea:
       //.andWhere("descuento.fechaDesde <= CURRENT_DATE")
       .andWhere("descuento.fechaHasta >= CURRENT_DATE");
 
@@ -131,7 +130,7 @@ export const buscarDescuentoFiltro = async (req: Request, res: Response): Promis
     res.status(200).json(descuentosEncontrados);
   } catch (error) {
     console.error("Error al buscar descuentos:", error);
-    res.status(500).json({ message: "Error interno al buscar descuentos" });
+    res.status(500).json({ message: "Lo sentimos, hubo un error al buscar los descuentos. Intentá nuevamente más tarde." });
   }
 };
 
@@ -156,6 +155,6 @@ export const eliminarDescuentos = async (req: Request, res: Response): Promise<v
     });
   } catch (error) {
     console.error("Error al eliminar descuentos:", error);
-    res.status(500).json({ message: "Error interno al eliminar los descuentos" });
+    res.status(500).json({ message: "Lo sentimos, hubo un error al eliminar los descuentos. Intentá nuevamente más tarde." });
   }
 };

@@ -238,6 +238,6 @@ export const buscarProducto = async (req: Request, res: Response): Promise<void>
 
   } catch (error: any) {
     console.error("Error al buscar productos:", error.message || error);
-    res.status(500).json({ message: "Error interno del servidor al buscar." });
+    res.status(500).json({ message: "Lo sentimos, hubo un error al buscar los productos. Intentá nuevamente más tarde." });
   }
 };

@@ -80,7 +80,7 @@ export default function NuevoDescuento() {
 
     } catch (error: any) {
       console.error("Error al registrar descuento:", error);
-      mostrarError(error.message || "Error al conectar con el servidor");
+      mostrarError(error.message || "Lo sentimos, no pudimos registrar el descuento. Intentá nuevamente más tarde.");
     } finally {
       setLoading(false);
     }}
