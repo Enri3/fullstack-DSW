@@ -75,7 +75,7 @@ export default function Inicio() {
         setProductos(Array.isArray(data) ? data : [data]);
       } catch (err) {
         console.error("Error al obtener productos:", err);
-        setError("No se pudo conectar con el servidor.");
+        setError("Lo sentimos, no pudimos cargar los productos en este momento. Volve a intentarlo más tarde.");
       } finally {
         setLoading(false);
       }

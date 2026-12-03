@@ -41,7 +41,7 @@ export default function DisplayProductos_C() {
       setError("");
     } catch (err) {
       console.error("Error al obtener productos:", err);
-      setError("No se pudo conectar con el servidor.");
+      setError("Lo sentimos, no pudimos cargar los productos. Intentá nuevamente más tarde.");
       setProductos([]);
     } finally {
       setLoading(false);

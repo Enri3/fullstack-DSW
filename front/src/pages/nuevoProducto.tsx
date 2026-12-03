@@ -61,7 +61,7 @@ export default function NuevoProducto() {
       setInputs({ nombreProd: "", medida: "", precioProd: "" , stock: ""});
       setImagen(null);
     } catch (err) {
-      mostrarError("No se pudo conectar con el servidor");
+      mostrarError("Lo sentimos, no pudimos agregar el producto. Intentá nuevamente más tarde.");
       console.error(err);
     }
   };

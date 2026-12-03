@@ -79,7 +79,7 @@ export default function Descuentos() {
       setDescuentos(Array.isArray(data) ? data : [data]);
     } catch (err) {
       console.error("Error al obtener Descuento:", err);
-      setError("No se pudo conectar con el servidor.");
+      setError("Lo sentimos, no pudimos cargar los descuentos. Intentá nuevamente más tarde.");
       setDescuentos([]);
     } finally {
       setLoading(false);
@@ -117,7 +117,7 @@ export default function Descuentos() {
       await fetchDescuentos();
       setDescuentosSeleccionados([]);
     } catch (error: any) {
-      mostrarError(error.message || "No se pudo conectar con el servidor");
+      mostrarError(error.message || "Lo sentimos, no pudimos eliminar los descuentos seleccionados. Intentá nuevamente más tarde.");
     } finally {
       setModalVisible(false);
     }

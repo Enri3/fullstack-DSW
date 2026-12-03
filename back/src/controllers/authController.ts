@@ -132,7 +132,7 @@ export const loginCliente = async (req: Request, res: Response): Promise<void> =
 
   } catch (error: any) {
     console.error(error.message || error);
-    res.status(500).json({ message: "Error al iniciar sesión" });
+    res.status(500).json({ message: "Lo sentimos, hubo un error al iniciar sesión. Reintente más tarde" });
   }
 };
   

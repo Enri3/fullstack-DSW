@@ -99,7 +99,7 @@ export default function EliminarClientes() {
             setClientesSeleccionados([]);
             setAccionConfirmacion(null);
         } catch (error) {
-            const mensaje = error instanceof Error ? error.message : "No se pudo conectar con el servidor";
+            const mensaje = error instanceof Error ? error.message : "Lo sentimos, no pudimos dar de alta a los clientes seleccionados. Intentá nuevamente más tarde.";
             mostrarError(mensaje);
         } finally {
             setDandoDeAlta(false);
@@ -140,7 +140,7 @@ export default function EliminarClientes() {
             setClientesSeleccionados([]);
             setAccionConfirmacion(null);
         } catch (error) {
-            const mensaje = error instanceof Error ? error.message : "No se pudo conectar con el servidor";
+            const mensaje = error instanceof Error ? error.message : "No pudimos eliminar a los clientes seleccionados. Intentá nuevamente más tarde.";
             mostrarError(mensaje);
         } finally {
             setEliminando(false);
@@ -252,7 +252,7 @@ export default function EliminarClientes() {
                             }
                                                 }
           } catch (err) {
-            setError("No se pudo conectar con el servidor.");
+            setError("Lo sentimos, no pudimos cargar los clientes seleccionados. Intentá nuevamente más tarde.");
             setClientes([]);
                         setTiposCliente([]);
           } finally {

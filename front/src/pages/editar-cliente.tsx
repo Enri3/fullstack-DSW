@@ -85,7 +85,7 @@ export default function EditarCliente() {
     } catch (error) {
       console.error("Error al conectar con el servidor:", error);
       setTipoMensaje("error");
-      setMensaje("No se pudo conectar con el servidor");
+      setMensaje("Lo sentimos, no pudimos guardar tus cambios por un problema de conexión. Reintenta más tarde.");
     }
   };
 

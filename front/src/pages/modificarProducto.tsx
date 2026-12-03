@@ -40,7 +40,7 @@ export default function ModificarProducto() {
         });
       } catch (err) {
         console.error(err);
-        mostrarError("No se pudo conectar con el servidor.");
+        mostrarError("Lo sentimos, no pudimos cargar la información del producto. Intentá nuevamente más tarde.");
       } finally {
         setLoading(false);
       }

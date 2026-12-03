@@ -102,7 +102,7 @@ export default function Register() {
     } catch (error) {
       console.error("Error al conectar con el servidor:", error);
       setMensaje({
-        texto: "No se pudo conectar con el servidor.",
+        texto: "Lo sentimos, no pudimos registrarte en este momento. Intentá nuevamente más tarde.",
         tipo: "error",
       });
       resetearCaptcha();

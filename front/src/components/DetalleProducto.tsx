@@ -38,7 +38,7 @@ export default function Detalle() {
         setProducto(data);
       } catch (err) {
         console.error(err);
-        setError("No se pudo conectar con el servidor.");
+        setError("No pudimos cargar la información de este producto en este momento. Volve a intentarlo más tarde.");
       } finally {
         setLoading(false);
       }
