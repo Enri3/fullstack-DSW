@@ -52,7 +52,7 @@ export default function HistorialPedidos() {
         setPedidos(pedidosCompletados);
       } catch (err) {
         console.error("Error al obtener pedidos:", err);
-        setError("No se pudo cargar el historial de pedidos.");
+        setError("Usted no tiene pedidos realizados.");
         setPedidos([]);
       } finally {
         setLoading(false);
