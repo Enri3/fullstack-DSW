@@ -102,13 +102,13 @@ export default function Login() {
       } else {
         setMensaje({
           tipo: "error",
-          texto: "Respuesta inesperada del servidor.",
+          texto: "Lo sentimos, tuvimos un error en este momento. Reintente más tarde.",
         });
       }
     } catch (err) {
       console.error("Error al iniciar sesión:", err);
 
-      let mensajeError = "Error al conectar con el servidor.";
+      let mensajeError = "Lo sentimos, hubo un error al iniciar sesión. Reintente más tarde.";
 
       if (err instanceof Error) {
         mensajeError = err.message;
