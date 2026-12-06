@@ -1,8 +1,10 @@
 import { Request, Response, NextFunction } from "express";
 import { AppDataSource } from "../database";
 import { Pedido } from "../entidades/pedido";
+import { Producto } from "../entidades/producto";
 
 const pedidoRepo = AppDataSource.getRepository(Pedido);
+const productoRepo = AppDataSource.getRepository(Producto);
 
 const ESTADOS_PERMITIDOS_CLIENTE = ["enCarrito", "envio", "retiro"];
 
@@ -15,7 +17,10 @@ export const verificarDuenioPedido = async (req: Request, res: Response, next: N
   }
 
   try {
-    const pedido = await pedidoRepo.findOne({ where: { idPedido } });
+    const pedido = await pedidoRepo.findOne({
+      where: { idPedido },
+      relations: ["cliente", "pedidoProductos", "pedidoProductos.producto"]
+    });
 
     if (!pedido) {
       return res.status(404).json({ message: "Pedido no encontrado" });
@@ -25,6 +30,8 @@ export const verificarDuenioPedido = async (req: Request, res: Response, next: N
       return res.status(403).json({ message: "Acceso denegado: el pedido no pertenece al usuario" });
     }
 
+    // El controlador recibe el pedido ya buscado, sin volver a consultar la base.
+    res.locals.pedido = pedido;
     next();
   } catch (error: any) {
     console.error("Error al verificar dueño del pedido:", error.message || error);
@@ -116,4 +123,38 @@ export const validarCantidadProducto = (req: Request, res: Response, next: NextF
   req.body.cantidadProdPed = cantidad;
 
   next();
+};
+
+export const verificarPedidoEnCarrito = (req: Request, res: Response, next: NextFunction) => {
+  const pedido = res.locals.pedido;
+
+  if (pedido.estadoPedido !== "enCarrito") {
+    return res.status(400).json({ error: "Solo se pueden modificar productos de pedidos en carrito" });
+  }
+
+  next();
+};
+
+export const verificarProductosExisten = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    // Se buscan todos los productos antes de guardar nada: si uno no existe, no se crea el pedido.
+    const productosDB: Record<number, Producto> = {};
+
+    for (const producto of req.body.productos) {
+      if (productosDB[producto.idProd]) continue;
+
+      const productoDB = await productoRepo.findOne({ where: { idProd: producto.idProd } });
+      if (!productoDB) {
+        return res.status(404).json({ error: "Producto no encontrado" });
+      }
+      productosDB[producto.idProd] = productoDB;
+    }
+
+    // El controlador recibe los productos ya buscados, indexados por idProd.
+    res.locals.productosDB = productosDB;
+    next();
+  } catch (error: any) {
+    console.error("Error al verificar productos:", error.message || error);
+    return res.status(500).json({ error: "Error al buscar los productos" });
+  }
 };

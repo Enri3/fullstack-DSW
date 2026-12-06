@@ -62,6 +62,7 @@ import {
   deletePedido,
   crearPreferencia,
 } from '../../controllers/pedidosController';
+import { verificarProductosExisten } from '../../middleware/pedidosMiddleware';
 
 describe('pedidosController - Unit Tests', () => {
   let req: any;
@@ -77,6 +78,7 @@ describe('pedidosController - Unit Tests', () => {
       status: jest.fn().mockReturnThis(),
       json: jest.fn().mockReturnThis(),
       sendStatus: jest.fn().mockReturnThis(),
+      locals: {},
     };
     process.env.URL_FRONT = 'https://vivelas.duckdns.org';
     process.env.URL_BACK = 'https://api-vivelas.duckdns.org';
@@ -84,20 +86,20 @@ describe('pedidosController - Unit Tests', () => {
   });
 
   describe('create', () => {
-    it('debe devolver 404 si alguno de los productos enviados no existe en la base de datos', async () => {
+    it('verificarProductosExisten debe devolver 404 si alguno de los productos no existe, sin crear el pedido', async () => {
       req.body = {
         estadoPedido: 'enCarrito',
         productos: [{ idProd: 999, cantidadProdPed: 2 }],
       };
-
-      mockPedidoRepo.findOne.mockResolvedValue(null);
-      mockPedidoRepo.create.mockReturnValue({ idPedido: 50, idCli: 1, estadoPedido: 'enCarrito' });
-      mockPedidoRepo.save.mockResolvedValue({ idPedido: 50, idCli: 1, estadoPedido: 'enCarrito' });
       mockProductoRepo.findOne.mockResolvedValue(null);
+      const next = jest.fn();
 
-      await create(req as Request, res as Response);
+      await verificarProductosExisten(req as Request, res as Response, next);
 
       expect(res.status).toHaveBeenCalledWith(404);
+      expect(res.json).toHaveBeenCalledWith({ error: 'Producto no encontrado' });
+      expect(next).not.toHaveBeenCalled();
+      expect(mockPedidoRepo.save).not.toHaveBeenCalled();
     });
 
     it('debe crear pedido, reservar stock y registrar encargo si la cantidad supera el stock actual', async () => {
@@ -112,7 +114,7 @@ describe('pedidosController - Unit Tests', () => {
       mockPedidoProductoRepo.findOne.mockResolvedValue(null);
 
       const productoDB = { idProd: 10, nombreProd: 'Lata', stock: 3, encargo: 0 };
-      mockProductoRepo.findOne.mockResolvedValue(productoDB);
+      res.locals = { productosDB: { 10: productoDB } };
 
       await create(req as Request, res as Response);
 
@@ -132,9 +134,8 @@ describe('pedidosController - Unit Tests', () => {
       const ppMock = { idPedido: 50, idProd: 10, cantidadProdPed: 2 };
       const productoMock = { idProd: 10, stock: 5, encargo: 0 };
 
-      mockPedidoRepo.findOne.mockResolvedValue(pedidoMock);
+      res.locals = { pedido: pedidoMock, producto: productoMock };
       mockPedidoProductoRepo.findOne.mockResolvedValue(ppMock);
-      mockProductoRepo.findOne.mockResolvedValue(productoMock);
       mockPedidoProductoRepo.count.mockResolvedValue(0);
 
       await updateProductoCantidad(req as Request, res as Response);
@@ -158,7 +159,7 @@ describe('pedidosController - Unit Tests', () => {
         pedidoProductos: [{ cantidadProdPed: 3, producto: productoMock }],
       };
 
-      mockPedidoRepo.findOne.mockResolvedValue(pedidoMock);
+      res.locals = { pedido: pedidoMock };
 
       await deletePedido(req as Request, res as Response);
 
@@ -171,16 +172,18 @@ describe('pedidosController - Unit Tests', () => {
   describe('crearPreferencia', () => {
     it('debe crear la preferencia en Mercado Pago con precios con descuento y devolver su ID', async () => {
       req.params = { idPedido: '50' };
-      mockPedidoRepo.findOne.mockResolvedValue({
-        idPedido: 50,
-        idCli: 1,
-        pedidoProductos: [
-          {
-            cantidadProdPed: 2,
-            producto: { idProd: 10, nombreProd: 'Bombe', precioProd: 10000 },
-          },
-        ],
-      });
+      res.locals = {
+        pedido: {
+          idPedido: 50,
+          idCli: 1,
+          pedidoProductos: [
+            {
+              cantidadProdPed: 2,
+              producto: { idProd: 10, nombreProd: 'Bombe', precioProd: 10000 },
+            },
+          ],
+        },
+      };
       mockPreferenceCreate.mockResolvedValue({ id: 'pref-mp-999' });
 
       await crearPreferencia(req as Request, res as Response);

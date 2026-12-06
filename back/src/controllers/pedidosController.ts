@@ -142,16 +142,8 @@ export const getEnCarritoByIdCliente = async (req: Request, res: Response): Prom
 
 export const getById = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { idPedido } = req.params;
-    const pedido = await pedidoRepo.findOne({
-      where: { idPedido: Number(idPedido) },
-      relations: ["cliente", "pedidoProductos", "pedidoProductos.producto"]
-    });
-
-    if (!pedido) {
-      res.status(404).json({ error: "Pedido no encontrado" });
-      return;
-    }
+    // El pedido llega ya buscado por verificarDuenioPedido.
+    const pedido: Pedido = res.locals.pedido;
 
     const pedidoConPrecios = await mapPedidoConPreciosCalculados(pedido);
     res.json(pedidoConPrecios);
@@ -204,11 +196,8 @@ export const create = async (req: Request, res: Response): Promise<void> => {
         }
       });
 
-      const productoDB = await productoRepo.findOne({ where: { idProd: Number(producto.idProd) } });
-      if (!productoDB) {
-        res.status(404).json({ error: "Producto no encontrado" });
-        return;
-      }
+      // Los productos llegan ya buscados por verificarProductosExisten.
+      const productoDB: Producto = res.locals.productosDB[producto.idProd];
 
       if (productoExistente) {
         productoExistente.cantidadProdPed += cantidad;
@@ -240,19 +229,11 @@ export const create = async (req: Request, res: Response): Promise<void> => {
 
 export const updateEstado = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { idPedido } = req.params;
     // Los datos llegan validados por validarActualizacionPedido (los opcionales inválidos vienen en undefined).
     const { estadoPedido, formaEntrega, medioPago, montoTotal, montoPagado, vuelto } = req.body;
 
-    const pedido = await pedidoRepo.findOne({
-      where: { idPedido: Number(idPedido) },
-      relations: ["pedidoProductos", "pedidoProductos.producto"]
-    });
-
-    if (!pedido) {
-      res.status(404).json({ error: "Pedido no encontrado" });
-      return;
-    }
+    // El pedido llega ya buscado por verificarDuenioPedido.
+    const pedido: Pedido = res.locals.pedido;
 
     // Solo se actualizan los datos que vinieron, para no pisar los que ya tiene el pedido.
     const dataToMerge: Partial<Pedido> = { estadoPedido };
@@ -278,19 +259,8 @@ export const updateProductoCantidad = async (req: Request, res: Response): Promi
     // La cantidad llega validada y convertida a número por validarCantidadProducto.
     const cantidad: number = req.body.cantidadProdPed;
 
-    const pedido = await pedidoRepo.findOne({
-      where: { idPedido: Number(idPedido) }
-    });
-
-    if (!pedido) {
-      res.status(404).json({ error: "Pedido no encontrado" });
-      return;
-    }
-
-    if (pedido.estadoPedido !== "enCarrito") {
-      res.status(400).json({ error: "Solo se pueden modificar productos de pedidos en carrito" });
-      return;
-    }
+    // El pedido llega buscado por verificarDuenioPedido y verificado en carrito por verificarPedidoEnCarrito.
+    const pedido: Pedido = res.locals.pedido;
 
     const idPedidoNum = Number(idPedido);
     const idProdNum = Number(idProd);
@@ -303,12 +273,8 @@ export const updateProductoCantidad = async (req: Request, res: Response): Promi
       relations: ["producto"]
     });
 
-    const producto = await productoRepo.findOne({ where: { idProd: idProdNum } });
-
-    if (!producto) {
-      res.status(404).json({ error: "Producto no encontrado" });
-      return;
-    }
+    // El producto llega ya buscado por verificarProductoExiste.
+    const producto: Producto = res.locals.producto;
 
     if (cantidad === 0) {
       if (pedidoProductoExistente) {
@@ -361,17 +327,8 @@ export const updateProductoCantidad = async (req: Request, res: Response): Promi
 
 export const deletePedido = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { idPedido } = req.params;
-
-    const pedido = await pedidoRepo.findOne({
-      where: { idPedido: Number(idPedido) },
-      relations: ["pedidoProductos", "pedidoProductos.producto"]
-    });
-
-    if (!pedido) {
-      res.status(404).json({ error: "Pedido no encontrado" });
-      return;
-    }
+    // El pedido llega ya buscado por verificarDuenioPedido.
+    const pedido: Pedido = res.locals.pedido;
 
     if (pedido.estadoPedido !== "finalizado") {
       for (const pp of pedido.pedidoProductos) {
@@ -392,18 +349,8 @@ export const deletePedido = async (req: Request, res: Response): Promise<void> =
 
 export const crearPreferencia = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { idPedido } = req.params;
-
-    const pedido = await pedidoRepo.findOne({
-      where: { idPedido: Number(idPedido) },
-      relations: ["pedidoProductos", "pedidoProductos.producto"]
-    });
-
-    if (!pedido) {
-      res.status(404).json({ error: "Pedido no encontrado" });
-      return;
-    }
-
+    // El pedido llega ya buscado por verificarDuenioPedido.
+    const pedido: Pedido = res.locals.pedido;
 
     const items = await Promise.all(
       pedido.pedidoProductos.map(async (pp: any) => {

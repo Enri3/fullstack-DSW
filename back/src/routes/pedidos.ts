@@ -5,10 +5,13 @@ import {
 	verificarDuenioPedido,
 	verificarDuenioCliente,
 	verificarEstadoPermitido,
+	verificarPedidoEnCarrito,
+	verificarProductosExisten,
 	validarCreacionPedido,
 	validarActualizacionPedido,
 	validarCantidadProducto
 } from "../middleware/pedidosMiddleware";
+import { verificarProductoExiste } from "../middleware/productosMiddleware";
 import {
 	getAll,
 	getById,
@@ -196,10 +199,12 @@ router.get("/:idPedido", verificarToken, verificarDuenioPedido, getById);
  *         description: Token invalido o ausente
  *       403:
  *         description: Estado de pedido no permitido
+ *       404:
+ *         description: Producto no encontrado
  *       500:
  *         description: Error interno del servidor
  */
-router.post("/", verificarToken, verificarEstadoPermitido, validarCreacionPedido, create);
+router.post("/", verificarToken, verificarEstadoPermitido, validarCreacionPedido, verificarProductosExisten, create);
 
 /**
  * @swagger
@@ -276,7 +281,7 @@ router.put("/:idPedido", verificarToken, verificarDuenioPedido, verificarEstadoP
  *       400:
  *         description: Datos invalidos o estado de pedido no editable
  *       404:
- *         description: Pedido no encontrado
+ *         description: Pedido o producto no encontrado
  *       401:
  *         description: Token invalido o ausente
  *       403:
@@ -284,7 +289,7 @@ router.put("/:idPedido", verificarToken, verificarDuenioPedido, verificarEstadoP
  *       500:
  *         description: Error interno del servidor
  */
-router.put("/:idPedido/productos/:idProd", verificarToken, verificarDuenioPedido, validarCantidadProducto, updateProductoCantidad);
+router.put("/:idPedido/productos/:idProd", verificarToken, verificarDuenioPedido, validarCantidadProducto, verificarPedidoEnCarrito, verificarProductoExiste, updateProductoCantidad);
 
 /**
  * @swagger

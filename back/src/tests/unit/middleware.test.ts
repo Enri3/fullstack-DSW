@@ -30,6 +30,7 @@ describe('Middlewares - Unit Tests', () => {
     res = {
       status: jest.fn().mockReturnThis(),
       json: jest.fn().mockReturnThis(),
+      locals: {},
     };
     next = jest.fn();
     jest.clearAllMocks();
