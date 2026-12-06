@@ -19,23 +19,12 @@ export const getAllProductos = async (req: Request, res: Response): Promise<void
 export const addDescuento = async (req:Request, res:Response): Promise<void> => {
   try {
 
-    // Los datos llegan validados por validarDescuento (porcentaje numérico y fechas normalizadas).
+    // Los datos llegan validados por validarDescuento (porcentaje numérico y fechas normalizadas)
+    // y verificarDescuentoSolapado ya comprobó que no se superpone con otro descuento.
     const { porcentaje, fechaDesde, fechaHasta, idsProductos } = req.body;
 
     const descuentosRepository = AppDataSource.getRepository(Descuento);
     const productosDescuentoRepository = AppDataSource.getRepository(ProductoDescuento);
-
-    const cantidadSolapados = await productosDescuentoRepository
-      .createQueryBuilder("pd")
-      .innerJoin("pd.descuento", "d")
-      .where("pd.idProd IN (:...idsProductos)", { idsProductos })
-      .andWhere("NOT (d.fechaHasta < :fd OR d.fechaDesde > :fh)", { fd: fechaDesde, fh: fechaHasta })
-      .getCount();
-
-    if (cantidadSolapados > 0) {
-      res.status(400).json({ message: "Ya existe un descuento activo/solapado para al menos un producto" });
-      return;
-    }
 
     const descuento = await descuentosRepository
       .createQueryBuilder("d")
@@ -136,17 +125,10 @@ export const buscarDescuentoFiltro = async (req: Request, res: Response): Promis
 
 export const eliminarDescuentos = async (req: Request, res: Response): Promise<void> => {
   try {
-    // Los datos llegan validados por validarArrayNoVacio.
-    const { idsDescuentos } = req.body;
-
     const descuentoRepository = AppDataSource.getRepository(Descuento);
 
-    const existentes = await descuentoRepository.findByIds(idsDescuentos);
-
-    if (existentes.length === 0) {
-      res.status(404).json({ message: "No se encontraron descuentos con los IDs proporcionados" });
-      return;
-    }
+    // Los descuentos llegan ya buscados por verificarDescuentosExisten.
+    const existentes: Descuento[] = res.locals.descuentos;
 
     await descuentoRepository.remove(existentes);
 

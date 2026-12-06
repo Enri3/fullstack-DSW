@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { verificarToken } from "../middleware/authMiddleware";
 import { verificarAdmin } from "../middleware/adminMiddleware";
-import { validarDescuento } from "../middleware/descuentosMiddleware";
+import { validarDescuento, verificarDescuentoSolapado, verificarDescuentosExisten } from "../middleware/descuentosMiddleware";
 import { validarArrayNoVacio } from "../middleware/comunesMiddleware";
 import { addDescuento , getAllProductos , buscarDescuentoFiltro , eliminarDescuentos} from "../controllers/descuentosController";
 
@@ -37,7 +37,7 @@ const router = Router();
  *       500:
  *         description: Error interno del servidor
  */
-router.post("/add", verificarToken, verificarAdmin, validarDescuento, addDescuento);
+router.post("/add", verificarToken, verificarAdmin, validarDescuento, verificarDescuentoSolapado, addDescuento);
 
 /**
  * @swagger
@@ -119,5 +119,5 @@ router.post("/buscDescFilt", buscarDescuentoFiltro);
  *       500:
  *         description: Error interno del servidor
  */
-router.delete("/delete", verificarToken, verificarAdmin, validarArrayNoVacio("idsDescuentos", "Debe proporcionar una lista de IDs de descuentos a eliminar"), eliminarDescuentos);
+router.delete("/delete", verificarToken, verificarAdmin, validarArrayNoVacio("idsDescuentos", "Debe proporcionar una lista de IDs de descuentos a eliminar"), verificarDescuentosExisten, eliminarDescuentos);
 export default router;
