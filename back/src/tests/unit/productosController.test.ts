@@ -27,10 +27,10 @@ import {
   getAll,
   getAllenAlta,
   create,
-  getById,
   update,
   deleteProd,
 } from '../../controllers/productosController';
+import { verificarProductoExiste } from '../../middleware/productosMiddleware';
 
 describe('productosController - Unit Tests', () => {
   let req: Partial<Request>;
@@ -41,6 +41,7 @@ describe('productosController - Unit Tests', () => {
     res = {
       status: jest.fn().mockReturnThis(),
       json: jest.fn().mockReturnThis(),
+      locals: {},
     };
     jest.clearAllMocks();
   });
@@ -63,14 +64,16 @@ describe('productosController - Unit Tests', () => {
     ]);
   });
 
-  it('getById debe devolver 404 si el producto no existe', async () => {
+  it('verificarProductoExiste debe devolver 404 si el producto no existe', async () => {
     req.params = { idProd: '99' };
     mockProductoRepo.findOne.mockResolvedValue(null);
+    const next = jest.fn();
 
-    await getById(req as Request, res as Response);
+    await verificarProductoExiste(req as Request, res as Response, next);
 
     expect(res.status).toHaveBeenCalledWith(404);
     expect(res.json).toHaveBeenCalledWith({ error: 'Producto no encontrado' });
+    expect(next).not.toHaveBeenCalled();
   });
 
   it('create debe validar campos obligatorios y crear producto con status 201', async () => {
@@ -89,7 +92,7 @@ describe('productosController - Unit Tests', () => {
     req.params = { idProd: '1' };
     req.body = { nombreProd: 'Bombe', medida: '250g', precioProd: '11000', stock: '10' };
     const productoExistente = { idProd: 1, nombreProd: 'Bombe', stock: 0, encargo: 4 };
-    mockProductoRepo.findOne.mockResolvedValue(productoExistente);
+    res.locals = { producto: productoExistente };
 
     await update(req as Request, res as Response);
 
@@ -102,7 +105,7 @@ describe('productosController - Unit Tests', () => {
   it('deleteProd debe marcar deleted = true sin borrar fisicamente el registro', async () => {
     req.params = { idProd: '1' };
     const productoExistente = { idProd: 1, nombreProd: 'Bombe', deleted: false };
-    mockProductoRepo.findOne.mockResolvedValue(productoExistente);
+    res.locals = { producto: productoExistente };
 
     await deleteProd(req as Request, res as Response);
 

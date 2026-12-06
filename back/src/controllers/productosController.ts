@@ -106,13 +106,8 @@ export const create = async (req: Request, res: Response): Promise<void> => {
 
 export const getById = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { idProd } = req.params;
-    const producto = await productoRepo.findOne({ where: { idProd: Number(idProd) } });
-
-    if (!producto) {
-      res.status(404).json({ error: "Producto no encontrado" });
-      return;
-    }
+    // El producto llega ya buscado por verificarProductoExiste.
+    const producto: Producto = res.locals.producto;
 
     const idCli = getIdCliFromRequest(req);
     const productoConPrecioFinal = await mapProductoConPrecioFinal(producto, idCli);
@@ -127,16 +122,12 @@ export const getById = async (req: Request, res: Response): Promise<void> => {
 
 export const update = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { idProd } = req.params;
     // Los datos llegan validados por validarProducto (precio y stock ya son números).
     const { nombreProd, medida, precioProd, stock } = req.body;
     const file = req.file as Express.Multer.File | undefined;
 
-    const producto = await productoRepo.findOne({ where: { idProd: Number(idProd) } });
-    if (!producto) {
-      res.status(404).json({ error: "Producto no encontrado" });
-      return;
-    }
+    // El producto llega ya buscado por verificarProductoExiste.
+    const producto: Producto = res.locals.producto;
 
     producto.nombreProd = nombreProd;
     producto.medida = medida;
@@ -164,13 +155,8 @@ export const update = async (req: Request, res: Response): Promise<void> => {
 
 export const deleteProd = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { idProd } = req.params;
-    const producto = await productoRepo.findOne({ where: { idProd: Number(idProd) } });
-
-    if (!producto) {
-      res.status(404).json({ error: "Producto no encontrado" });
-      return;
-    }
+    // El producto llega ya buscado por verificarProductoExiste.
+    const producto: Producto = res.locals.producto;
 
     producto.deleted = true;
     await productoRepo.save(producto);
@@ -184,13 +170,8 @@ export const deleteProd = async (req: Request, res: Response): Promise<void> => 
 
 export const darDeAlta = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { idProd } = req.params;
-    const producto = await productoRepo.findOne({ where: { idProd: Number(idProd) } });
-
-    if (!producto) {
-      res.status(404).json({ error: "Producto no encontrado" });
-      return;
-    }
+    // El producto llega ya buscado por verificarProductoExiste.
+    const producto: Producto = res.locals.producto;
 
     producto.deleted = false;
     await productoRepo.save(producto);

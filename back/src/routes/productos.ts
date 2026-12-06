@@ -4,7 +4,7 @@ import path from "path";
 import fs from "fs";
 import { verificarToken } from "../middleware/authMiddleware";
 import { verificarAdmin } from "../middleware/adminMiddleware";
-import { validarProducto } from "../middleware/productosMiddleware";
+import { validarProducto, verificarProductoExiste } from "../middleware/productosMiddleware";
 import { buscarProducto, getAll,getAllenAlta, getById, create, update, deleteProd, darDeAlta } from "../controllers/productosController";
 
 const router = Router();
@@ -202,7 +202,7 @@ router.post("/", verificarToken, verificarAdmin, upload.single("imagen"), valida
  *       500:
  *         description: Error interno del servidor
  */
-router.put("/darDeAlta/:idProd", verificarToken, verificarAdmin, darDeAlta);
+router.put("/darDeAlta/:idProd", verificarToken, verificarAdmin, verificarProductoExiste, darDeAlta);
 
 /**
  * @swagger
@@ -242,7 +242,7 @@ router.put("/darDeAlta/:idProd", verificarToken, verificarAdmin, darDeAlta);
  *       500:
  *         description: Error interno del servidor
  */
-router.put("/update/:idProd", verificarToken, verificarAdmin, upload.single("imagen"), validarProducto, update);
+router.put("/update/:idProd", verificarToken, verificarAdmin, verificarProductoExiste, upload.single("imagen"), validarProducto, update);
 
 /**
  * @swagger
@@ -275,7 +275,7 @@ router.put("/update/:idProd", verificarToken, verificarAdmin, upload.single("ima
  *       500:
  *         description: Error interno del servidor
  */
-router.get("/:idProd", getById);
+router.get("/:idProd", verificarProductoExiste, getById);
 
 /**
  * @swagger
@@ -307,6 +307,6 @@ router.get("/:idProd", getById);
  *       500:
  *         description: Error interno del servidor
  */
-router.delete("/:idProd", verificarToken, verificarAdmin, deleteProd);
+router.delete("/:idProd", verificarToken, verificarAdmin, verificarProductoExiste, deleteProd);
 
 export default router;
