@@ -2,7 +2,7 @@ import { Router } from "express";
 import { buscarClienteFiltro, getAllClientes, registrarCliente, loginCliente, editarCliente, eliminarClientes, cambiarPassword, cambiarTipoClientes, darDeAltaClientes } from "../controllers/authController";
 import { verificarToken } from "../middleware/authMiddleware";
 import { verificarAdmin } from "../middleware/adminMiddleware";
-import { validarRegistro, validarLogin, validarCambioPassword, validarCambioTipo } from "../middleware/clientesMiddleware";
+import { validarRegistro, validarLogin, validarCambioPassword, validarCambioTipo, verificarCaptcha, verificarEmailDisponible, verificarClienteExiste, verificarPasswordActual } from "../middleware/clientesMiddleware";
 import { validarArrayNoVacio } from "../middleware/comunesMiddleware";
 
 const router = Router();
@@ -36,7 +36,7 @@ const router = Router();
  *       500:
  *         description: Error interno del servidor
  */
-router.post("/register", validarRegistro, registrarCliente);
+router.post("/register", validarRegistro, verificarCaptcha, verificarEmailDisponible, registrarCliente);
 
 /**
  * @swagger
@@ -67,7 +67,7 @@ router.post("/register", validarRegistro, registrarCliente);
  *       500:
  *         description: Error interno del servidor
  */
-router.post("/login", validarLogin, loginCliente);
+router.post("/login", validarLogin, verificarCaptcha, loginCliente);
 
 /**
  * @swagger
@@ -123,7 +123,7 @@ router.get("/getAllClientes", verificarToken, verificarAdmin, getAllClientes);
  *       500:
  *         description: Error interno del servidor
  */
-router.put("/edit", verificarToken, editarCliente);
+router.put("/edit", verificarToken, verificarClienteExiste, editarCliente);
 
 /**
  * @swagger
@@ -214,7 +214,7 @@ router.put("/cambiar-tipo-multiple", verificarToken, verificarAdmin, validarCamb
  *       500:
  *         description: Error interno del servidor
  */
-router.put("/cambiar-password", verificarToken, validarCambioPassword, cambiarPassword);
+router.put("/cambiar-password", verificarToken, validarCambioPassword, verificarClienteExiste, verificarPasswordActual, cambiarPassword);
 
 /**
  * @swagger

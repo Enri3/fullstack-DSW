@@ -3,7 +3,6 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { AppDataSource } from "../database";
 import { Cliente } from "../entidades/cliente";
-import axios from "axios";
 
 const clienteRepo = AppDataSource.getRepository(Cliente);
 
@@ -25,32 +24,10 @@ export const getAllClientes = async (req: Request, res: Response): Promise<void>
 
 export const registrarCliente = async (req: Request, res: Response): Promise<void> => {
   // Los datos llegan validados por validarRegistro.
-  const { nombreCli, apellido, direccion, email, password, captcha } = req.body;
+  // El captcha y que el email no esté registrado ya los verificaron verificarCaptcha y verificarEmailDisponible.
+  const { nombreCli, apellido, direccion, email, password } = req.body;
 
   try {
-    const captchaVerify = await axios.post(
-      "https://www.google.com/recaptcha/api/siteverify",
-      null,
-      {
-        params: {
-          secret: "6LcId4wsAAAAAG7kuR7k-YkRvypmdG9t8VapFDV8",
-          response: captcha,
-        },
-      }
-    );
-
-    if (!captchaVerify.data.success) {
-      res.status(400).json({ message: "Captcha inválido" });
-      return;
-    }
-
-    const existe = await clienteRepo.findOne({ where: { email } });
-
-    if (existe) {
-      res.status(400).json({ message: "El cliente ya existe" });
-      return;
-    }
-
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const nuevo = clienteRepo.create({
@@ -83,26 +60,10 @@ export const registrarCliente = async (req: Request, res: Response): Promise<voi
 };
 
 export const loginCliente = async (req: Request, res: Response): Promise<void> => {
-  // Los datos llegan validados por validarLogin.
-  const { email, password, captcha } = req.body;
+  // Los datos llegan validados por validarLogin y el captcha por verificarCaptcha.
+  const { email, password } = req.body;
 
   try {
-    const captchaVerify = await axios.post(
-      "https://www.google.com/recaptcha/api/siteverify",
-      null,
-      {
-        params: {
-          secret: "6LcId4wsAAAAAG7kuR7k-YkRvypmdG9t8VapFDV8",
-          response: captcha,
-        },
-      }
-    );
-
-    if (!captchaVerify.data.success) {
-      res.status(400).json({ message: "Captcha inválido" });
-      return;
-    }
-
     const cliente = await clienteRepo.findOne({ where: { email }});
     console.log("Cliente desde BD:", cliente);
 
@@ -137,16 +98,12 @@ export const loginCliente = async (req: Request, res: Response): Promise<void> =
 };
   
 export const editarCliente = async (req: Request, res: Response): Promise<void> => {
-  // El cliente a editar es siempre el del token: verificarToken ya validó el id.
-  const idCli = Number((req as any).usuario.id);
+  // El cliente a editar es siempre el del token (lo busca verificarClienteExiste).
   const { nombreCli, apellido, direccion, email } = req.body;
 
   try {
-    const cliente = await clienteRepo.findOne({ where: { idCli } });
-    if (!cliente) {
-      res.status(404).json({ message: "Cliente no encontrado" });
-      return;
-    }
+    // El cliente llega ya buscado por verificarClienteExiste.
+    const cliente: Cliente = res.locals.cliente;
 
     cliente.nombreCli = nombreCli;
     cliente.apellido = apellido;
@@ -212,23 +169,14 @@ export const cambiarTipoClientes = async (req: Request, res: Response): Promise<
 };
 
 export const cambiarPassword = async (req: Request, res: Response): Promise<void> => {
-  // La contraseña que se cambia es siempre la del cliente del token.
-  const idCli = Number((req as any).usuario.id);
+  // La contraseña que se cambia es siempre la del cliente del token (lo busca verificarClienteExiste).
   // Los datos llegan validados por validarCambioPassword.
-  const { passwordAnterior, passwordNueva } = req.body;
+  const { passwordNueva } = req.body;
 
   try {
-    const cliente = await clienteRepo.findOne({ where: { idCli } });
-    if (!cliente) {
-      res.status(404).json({ message: "Cliente no encontrado" });
-      return;
-    }
-
-    const coincide = await bcrypt.compare(passwordAnterior, cliente.password);
-    if (!coincide) {
-      res.status(400).json({ message: "Contraseña actual incorrecta" });
-      return;
-    }
+    // El cliente llega ya buscado por verificarClienteExiste
+    // y la contraseña actual ya fue comprobada por verificarPasswordActual.
+    const cliente: Cliente = res.locals.cliente;
 
     cliente.password = await bcrypt.hash(passwordNueva, 10);
     await clienteRepo.save(cliente);

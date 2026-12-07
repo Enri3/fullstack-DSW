@@ -46,6 +46,7 @@ import {
   loginCliente,
   cambiarPassword,
 } from '../../controllers/authController';
+import { verificarCaptcha, verificarEmailDisponible } from '../../middleware/clientesMiddleware';
 
 describe('authController - Unit Tests', () => {
   let req: any;
@@ -59,6 +60,7 @@ describe('authController - Unit Tests', () => {
     res = {
       status: jest.fn().mockReturnThis(),
       json: jest.fn().mockReturnThis(),
+      locals: {},
     };
     jest.clearAllMocks();
   });
@@ -73,13 +75,14 @@ describe('authController - Unit Tests', () => {
         password: '1234',
         captcha: 'token-valido',
       };
-      (axios.post as jest.Mock).mockResolvedValue({ data: { success: true } });
       mockClienteRepo.findOne.mockResolvedValue({ idCli: 5, email: 'cliente@vivelas.com' });
+      const next = jest.fn();
 
-      await registrarCliente(req as Request, res as Response);
+      await verificarEmailDisponible(req as Request, res as Response, next);
 
       expect(res.status).toHaveBeenCalledWith(400);
-      expect(mockClienteRepo.save).not.toHaveBeenCalled();
+      expect(res.json).toHaveBeenCalledWith({ message: 'El cliente ya existe' });
+      expect(next).not.toHaveBeenCalled();
     });
 
     it('debe devolver 400 si el captcha falla en Google reCAPTCHA', async () => {
@@ -92,11 +95,13 @@ describe('authController - Unit Tests', () => {
         captcha: 'token-invalido',
       };
       (axios.post as jest.Mock).mockResolvedValue({ data: { success: false } });
+      const next = jest.fn();
 
-      await registrarCliente(req as Request, res as Response);
+      await verificarCaptcha(req as Request, res as Response, next);
 
       expect(res.status).toHaveBeenCalledWith(400);
       expect(res.json).toHaveBeenCalledWith({ message: 'Captcha inválido' });
+      expect(next).not.toHaveBeenCalled();
     });
 
     it('debe registrar al cliente, hashear password y devolver token cuando todo es válido', async () => {
@@ -165,8 +170,8 @@ describe('authController - Unit Tests', () => {
     it('debe actualizar el password si la contraseña anterior es correcta', async () => {
       req.body = { idCli: 1, passwordAnterior: 'vieja', passwordNueva: 'nueva' };
       const clienteMock = { idCli: 1, password: 'hash_vieja' };
-      mockClienteRepo.findOne.mockResolvedValue(clienteMock);
-      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+      // El cliente llega ya buscado por verificarClienteExiste.
+      res.locals = { cliente: clienteMock };
       (bcrypt.hash as jest.Mock).mockResolvedValue('hash_nueva');
 
       await cambiarPassword(req as Request, res as Response);
