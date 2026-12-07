@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { getNombreTipo, getTiposClientes } from "../controllers/tipo_clientesController";
+import { verificarTipoClienteExiste } from "../middleware/tipoClientesMiddleware";
 
 const router = Router();
 
@@ -25,13 +26,11 @@ router.get("/", getTiposClientes);
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/TipoClienteNombreResponse'
- *       400:
- *         description: Falta el idTipoCli
  *       404:
  *         description: Tipo de cliente no encontrado
  *       500:
  *         description: Error interno del servidor
  */
-router.get("/obtener/:idTipoCli", getNombreTipo);
+router.get("/obtener/:idTipoCli", verificarTipoClienteExiste, getNombreTipo);
 
 export default router;

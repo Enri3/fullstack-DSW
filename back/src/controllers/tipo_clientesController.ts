@@ -22,23 +22,10 @@ export const getTiposClientes = async (_req: Request, res: Response): Promise<vo
   }
 };
 
-export const getNombreTipo = async (req: Request, res: Response): Promise<void> => {
-  const { idTipoCli } = req.params;
-
-  if (!idTipoCli) {
-    res.status(400).json({ message: "Falta el idTipoCli" });
-    return;
-  }
-
+export const getNombreTipo = async (_req: Request, res: Response): Promise<void> => {
   try {
-    const tipo = await tipoClienteRepository.findOne({
-      where: { idTipoCli: Number(idTipoCli) },
-    });
-
-    if (!tipo) {
-      res.status(404).json({ message: "Tipo de cliente no encontrado" });
-      return;
-    }
+    // El tipo llega ya buscado por verificarTipoClienteExiste.
+    const tipo: TipoCliente = res.locals.tipoCliente;
 
     res.json({ nombreTipoCli: tipo.nombreTipo });
   } catch (error) {
