@@ -147,6 +147,10 @@ export default function HistorialPedidos() {
             )}
           </>
         )}
+
+        <div className="historial-volver-wrap">
+          <Link to="/clienteIngresado" className="historial-volver">Volver al panel</Link>
+        </div>
       </main>
       <Footer />
     </>
