@@ -6,7 +6,7 @@ Sistema de gestión de tienda online. Cuenta con un backend en **Node.js + Expre
 
 - [Requisitos Previos](#requisitos-previos)
 - [Instalación](#instalación)
-- [Ejecución del Proyecto](#ejecución-del-proyecto)s
+- [Ejecución del Proyecto](#ejecución-del-proyecto)
 - [Configuración de Variables de Entorno](#configuración-de-variables-de-entorno)
 - [Estructura del Proyecto](#estructura-del-proyecto)
 - [Arquitectura](#arquitectura)
@@ -14,7 +14,6 @@ Sistema de gestión de tienda online. Cuenta con un backend en **Node.js + Expre
 - [Testing](#testing)
 - [Scripts Disponibles](#scripts-disponibles)
 - [Endpoints de la API](#endpoints-de-la-api)
-- [Contribución](#contribución)
 
 ---
 
@@ -22,7 +21,7 @@ Sistema de gestión de tienda online. Cuenta con un backend en **Node.js + Expre
 
 Antes de instalar, asegurate de tener:
 
-- **Node.js** >= 16.x (Descargar desde [nodejs.org](https://nodejs.org))s
+- **Node.js** >= 20.x (Descargar desde [nodejs.org](https://nodejs.org))
 - **npm** >= 8.x 
 - **MySQL** >= 5.7 (Descargar desde [mysql.com](https://dev.mysql.com/downloads/mysql/))
 - **Git** 
@@ -73,11 +72,14 @@ USER=root
 PASSWORD=tu_contraseña_mysql
 DATABASE=vivelas
 
-# Environment
+# Environment (local usa MySQL; si no, se usa PostgreSQL con DATABASE_URL)
 ENVIRONMENT=local
 
 # URL Front
 URL_FRONT=http://localhost:5173
+
+# URL Back (para las URLs de vuelta y el webhook de Mercado Pago)
+URL_BACK=http://localhost:4000
 
 # JWT
 JWT_SECRET=tu_clave
@@ -154,12 +156,12 @@ fullstack-DSW/
 │   ├── src/
 │   │   ├── controllers/      # Lógica de negocios
 │   │   ├── routes/           # Definición de endpoints
-│   │   ├── middleware/       # Autenticación y autorización
+│   │   ├── middleware/       # Autenticación, autorización y validaciones
+│   │   ├── entidades/        # Entidades de TypeORM (tablas)
+│   │   ├── services/         # Cálculo de precios con descuentos
+│   │   ├── tests/unit/       # Tests unitarios
 │   │   ├── database.ts       # Configuración de BD
 │   │   └── index.ts          # Entrada del servidor
-│   ├── tests/
-│   │   ├── unit/             # Tests unitarios
-│   │   └── integration/      # Tests de integración
 │   ├── package.json
 │   ├── tsconfig.json
 │   └── jest.config.js
@@ -176,7 +178,7 @@ fullstack-DSW/
 │   ├── tests/                # Tests unitarios y E2E
 │   ├── package.json
 │   └── vite.config.js
-├── entidades/                # ORM Entities (compartidas)
+├── entidades/fotosProductos/ # Imágenes de productos subidas (se crea al iniciar el back)
 ├── vivelas.sql               # Script SQL inicial
 └── README.md                 # Este archivo
 ```
@@ -219,7 +221,7 @@ El sistema cuenta con **2 niveles de usuario**:
 | Tipo | ID | Permisos |
 |------|----|-----------| 
 | **Admin** | 1 | Ver/crear/editar/borrar productos, descuentos, pedidos; ver todos los clientes |
-| **Cliente** | 2 | Ver productos, carrito, historial de pedidos, editar perfil |
+| **Cliente** | 2, 3, 4 | Ver productos, carrito, historial de pedidos, editar perfil (inicial, intermedio y premium: 0 %, 5 % y 10 % de descuento) |
 
 ### Flujo de Autenticación
 
@@ -233,8 +235,8 @@ El sistema cuenta con **2 niveles de usuario**:
 ### Rutas Protegidas
 
 **Solo Autenticados (cliente + admin):**
-- GET/POST/PUT/DELETE `/pedidos/cliente/:idCli`
-- GET `/pedidos/:idPedido`
+- GET `/pedidos/cliente/:idCli` y GET/PUT/DELETE `/pedidos/:idPedido` (solo el dueño del pedido o el admin)
+- POST `/pedidos` (el pedido se crea a nombre del cliente del token)
 
 **Solo Admin:**
 - POST/PUT/DELETE `/productos` (crear, editar, borrar)
@@ -266,8 +268,7 @@ npm run test:coverage
 ```
 
 **Dónde están:**
-- `back/tests/unit/` - Tests unitarios de controladores
-- `back/tests/integration/` - Tests de integración (ej: tipo_clientes)
+- `back/src/tests/unit/` - Tests unitarios de controladores, middlewares y servicio de precios
 
 ### Frontend - Tests Unitarios y E2E
 
@@ -278,15 +279,15 @@ cd front
 npm test
 
 # Modo watch
-npm test:watch
+npm run test:watch
 
 # UI visual
-npm test:ui
+npm run test:ui
 ```
 
 **Dónde están:**
-- `front/src/tests/Header.unit.test.tsx` - Test unitario
-- `front/src/tests/Header.e2e.test.tsx` - Test E2E
+- `front/src/tests/unit/` - Tests unitarios (authService, cartService, buscador, ProtectedRoute)
+- `front/src/tests/e2e/` - Flujos de login y compra
 
 ---
 
@@ -300,6 +301,10 @@ POST   /auth/login                 Iniciar sesión
 PUT    /auth/edit                  Editar perfil (protegido)
 PUT    /auth/cambiar-password      Cambiar contraseña (protegido)
 DELETE /auth/eliminar-multiple     Eliminar clientes (solo admin)
+GET    /auth/getAllClientes        Listar clientes (solo admin)
+POST   /auth/buscarClienteFiltro   Buscar clientes por nombre o email (solo admin)
+PUT    /auth/dar-de-alta-multiple  Dar de alta clientes (solo admin)
+PUT    /auth/cambiar-tipo-multiple Cambiar el tipo de clientes (solo admin)
 ```
 
 ### Productos
@@ -309,7 +314,10 @@ GET    /productos                  Listar todos (público)
 GET    /productos/:idProd          Detalle de producto (público)
 POST   /productos                  Crear producto (solo admin)
 PUT    /productos/update/:idProd   Editar producto (solo admin)
-DELETE /productos/:idProd          Borrar producto (solo admin)
+DELETE /productos/:idProd          Borrar producto (solo admin, baja lógica)
+GET    /productos/enAlta           Listar productos no dados de baja (público)
+POST   /productos/buscarProductoPorNombre  Buscar productos por nombre (público)
+PUT    /productos/darDeAlta/:idProd        Dar de alta un producto (solo admin)
 ```
 
 ### Pedidos
@@ -321,6 +329,10 @@ GET    /pedidos/cliente/:idCli     Pedidos del cliente (protegido)
 POST   /pedidos                    Crear pedido (protegido)
 PUT    /pedidos/:idPedido          Actualizar estado (protegido)
 DELETE /pedidos/:idPedido          Eliminar pedido (protegido)
+GET    /pedidos/cliente/:idCli/enCarrito          Pedido en carrito del cliente (protegido)
+PUT    /pedidos/:idPedido/productos/:idProd       Cambiar cantidad de un producto en el carrito (protegido)
+POST   /pedidos/crear-preferencia/:idPedido       Crear preferencia de Mercado Pago (protegido)
+POST   /pedidos/webhook                           Aviso de pago de Mercado Pago
 ```
 
 ### Descuentos
@@ -329,7 +341,17 @@ DELETE /pedidos/:idPedido          Eliminar pedido (protegido)
 GET    /descuentos/getAllProd      Listar todos (público)
 POST   /descuentos/add             Crear descuento (solo admin)
 DELETE /descuentos/delete          Eliminar descuento (solo admin)
+POST   /descuentos/buscDescFilt    Buscar descuentos vigentes (público)
 ```
+
+### Tipos de cliente
+
+```
+GET    /tipo_usuarios                      Listar tipos de cliente (público)
+GET    /tipo_usuarios/obtener/:idTipoCli   Nombre de un tipo de cliente (público)
+```
+
+La documentación completa de la API está en Swagger: `http://localhost:4000/api-docs`.
 ---
 
 ## Datos de Prueba
@@ -340,19 +362,11 @@ DELETE /descuentos/delete          Eliminar descuento (solo admin)
 3. Automáticamente se crea con `idTipoCli = 2` (cliente)
 
 ### Admin (para testing):
-Para crear admin, necesitás acceso a MySQL:
+Registrá un usuario normal desde `/register` y después, en MySQL, pasalo a admin:
 ```sql
-INSERT INTO cliente VALUES (
-  NULL, 
-  'Admin', 
-  'Test', 
-  'admin@test.com', 
-  '$2b$10/hash_bcrypt',
-  'Dirección Test',
-  1,  -- idTipoCli = 1 (ADMIN)
-  NOW()
-);
+UPDATE clientes SET idTipoCli = 1 WHERE email = 'admin@test.com';
 ```
+Cerrá sesión y volvé a entrar para que el token tenga el tipo nuevo.
 ---
 
 ## Tecnologías Utilizadas
@@ -362,8 +376,13 @@ INSERT INTO cliente VALUES (
 - **Express** - Framework web
 - **TypeORM** - ORM para base de datos
 - **MySQL** - Base de datos relacional
+- **PostgreSQL** - Base de datos en producción
 - **JWT** - Autenticación por tokens
 - **bcrypt** - Hash de contraseñas
+- **Multer** - Subida de imágenes de productos
+- **Google reCAPTCHA** - Verificación en registro y login
+- **Mercado Pago** - Pagos online
+- **Swagger** - Documentación de la API
 - **TypeScript** - Tipado seguro
 - **Jest** - Testing
 - **Nodemon** - Recarga automática en desarrollo
@@ -376,6 +395,9 @@ INSERT INTO cliente VALUES (
 - **Vitest** - Testing
 - **Testing Library** - Tests de componentes
 - **ESLint** - Linting
+
+### Deploy
+- **Docker** y **GitHub Actions** - Contenedores y deploy automático
 
 ---
 
