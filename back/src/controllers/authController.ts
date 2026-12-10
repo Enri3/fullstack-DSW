@@ -48,7 +48,7 @@ export const registrarCliente = async (req: Request, res: Response): Promise<voi
       { expiresIn: "2h" }
     );
 
-    res.json({ message: "Cliente registrado con éxito", token, cliente: nuevo });
+    res.status(201).json({ message: "Cliente registrado con éxito", token, cliente: nuevo });
 
   } catch (error: any) {
     console.error("Error en registrarCliente:", error.message || error);

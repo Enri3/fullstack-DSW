@@ -21,7 +21,7 @@ const router = Router();
  *           schema:
  *             $ref: '#/components/schemas/AuthRegisterRequest'
  *     responses:
- *       200:
+ *       201:
  *         description: Cliente registrado con exito
  *         content:
  *           application/json:

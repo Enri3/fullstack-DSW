@@ -124,6 +124,7 @@ describe('authController - Unit Tests', () => {
 
       expect(bcrypt.hash).toHaveBeenCalledWith('1234', 10);
       expect(mockClienteRepo.save).toHaveBeenCalled();
+      expect(res.status).toHaveBeenCalledWith(201);
       expect(res.json).toHaveBeenCalledWith(
         expect.objectContaining({
           message: 'Cliente registrado con éxito',
