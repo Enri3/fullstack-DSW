@@ -1,19 +1,27 @@
--- MySQL dump 10.13  Distrib 9.6.0, for Win64 (x86_64)
+-- MySQL dump 10.13  Distrib 8.0.45, for Win64 (x86_64)
 --
--- Host: shinkansen.proxy.rlwy.net    Database: railway
+-- Host: localhost    Database: vivelas
 -- ------------------------------------------------------
--- Server version	9.4.0
+-- Server version	9.6.0
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!50503 SET NAMES utf8mb4 */;
+/*!50503 SET NAMES utf8 */;
 /*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
 /*!40103 SET TIME_ZONE='+00:00' */;
 /*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+SET @MYSQLDUMP_TEMP_LOG_BIN = @@SESSION.SQL_LOG_BIN;
+SET @@SESSION.SQL_LOG_BIN= 0;
+
+--
+-- GTID state at the beginning of the backup 
+--
+
+SET @@GLOBAL.GTID_PURGED=/*!80000 '+'*/ '311a59dd-21f8-11f1-9b60-fc349701c5ad:1-379';
 
 --
 -- Table structure for table `clientes`
@@ -31,9 +39,10 @@ CREATE TABLE `clientes` (
   `password` varchar(255) NOT NULL,
   `creado_en` timestamp NOT NULL,
   `idTipoCli` int NOT NULL,
+  `activo` tinyint NOT NULL DEFAULT '1',
   PRIMARY KEY (`idCli`),
   UNIQUE KEY `IDX_3cd5652ab34ca1a0a2c7a25531` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=24 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -42,7 +51,7 @@ CREATE TABLE `clientes` (
 
 LOCK TABLES `clientes` WRITE;
 /*!40000 ALTER TABLE `clientes` DISABLE KEYS */;
-INSERT INTO `clientes` VALUES (1,'Enrico','Reschini','Moreno 1250','ereschini06@gmail.com','$2b$10$2tBH62WTfmRZgCb.Sot3neyOan6qNorT4m2eUqNe4Wj9hPhB.AaRK','2026-04-06 23:24:01',1),(18,'Victoria','Caracchi','Vertiz 272','vickypau1d@gmail.com','$2b$10$G8XB9FieQKyu.TChEw6fb.eJ.qfyC3GAFcqNtjNne7xgc2/XtHG9.','2026-05-07 17:42:04',1),(19,'Lautaro','Ponce','Amenábar 2444','lautaroponce03@gmail.com','$2b$10$l9S7VcwZrznnLk3T/9beRO0i29HJA4ArjSdqTUT7GYzPAmX0E8VUO','2026-05-07 17:43:51',1),(20,'admin','admin','Zeballos 1341','admin@admin.com','$2b$10$D8zgI.qcEw9JfJpsg.XIw.7b9ydwqw.aOr5QpWJNOkgEWF6WRRXRi','2026-05-07 17:45:45',1);
+INSERT INTO `clientes` VALUES (1,'Enrico','Reschini','Moreno 1250','ereschini06@gmail.com','$2b$10$2tBH62WTfmRZgCb.Sot3neyOan6qNorT4m2eUqNe4Wj9hPhB.AaRK','2026-04-06 23:24:01',1,1),(18,'Victoria','Caracchi','Vertiz 272','vickypau1d@gmail.com','$2b$10$G8XB9FieQKyu.TChEw6fb.eJ.qfyC3GAFcqNtjNne7xgc2/XtHG9.','2026-05-07 17:42:04',1,1),(19,'Lautaro','Ponce','Amenábar 2444','lautaroponce03@gmail.com','$2b$10$l9S7VcwZrznnLk3T/9beRO0i29HJA4ArjSdqTUT7GYzPAmX0E8VUO','2026-05-07 17:43:51',1,1),(20,'admin','admin','Zeballos 1341','admin@admin.com','$2b$10$D8zgI.qcEw9JfJpsg.XIw.7b9ydwqw.aOr5QpWJNOkgEWF6WRRXRi','2026-05-07 17:45:45',1,1);
 /*!40000 ALTER TABLE `clientes` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -91,7 +100,7 @@ CREATE TABLE `pedidos` (
   PRIMARY KEY (`idPedido`),
   KEY `FK_99d99882ba54e6bb488c973305d` (`idCli`),
   CONSTRAINT `FK_99d99882ba54e6bb488c973305d` FOREIGN KEY (`idCli`) REFERENCES `clientes` (`idCli`)
-) ENGINE=InnoDB AUTO_INCREMENT=46 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=47 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -156,7 +165,7 @@ CREATE TABLE `productos` (
 
 LOCK TABLES `productos` WRITE;
 /*!40000 ALTER TABLE `productos` DISABLE KEYS */;
-INSERT INTO `productos` VALUES (1,'Bombe',11100.00,'https://i.postimg.cc/Wzcb5NtJ/bombe.png',0,'310',3,0),(2,'Chiquitin',2900.00,'https://i.postimg.cc/tTx4dZRj/chiquitin.png',0,'42',10,0),(3,'Lata',4400.00,'https://i.postimg.cc/MH0Z4Cj3/lata.png',0,'90',6,0),(4,'Lolo',4500.00,'https://i.postimg.cc/pLLVG1Vk/lolo.png',0,'110',3,0),(5,'Moon',4600.00,'https://i.postimg.cc/Nf4fxwt5/moon.png',0,'105',2,0),(6,'Whisky sin tapa',6900.00,'https://i.postimg.cc/kgYJkFBC/whisky.png',0,'190',0,0);
+INSERT INTO `productos` VALUES (1,'Bombe',11100.00,'https://i.postimg.cc/Wzcb5NtJ/bombe.png',0,'310',3,0),(2,'Chiquitin',2900.00,'https://i.postimg.cc/tTx4dZRj/chiquitin.png',0,'42',10,0),(3,'Lata',4400.00,'https://i.postimg.cc/MH0Z4Cj3/lata.png',0,'90',5,0),(4,'Lolo',4500.00,'https://i.postimg.cc/pLLVG1Vk/lolo.png',0,'110',2,0),(5,'Moon',4600.00,'https://i.postimg.cc/Nf4fxwt5/moon.png',0,'105',2,0),(6,'Whisky sin tapa',6900.00,'https://i.postimg.cc/kgYJkFBC/whisky.png',0,'190',0,0);
 /*!40000 ALTER TABLE `productos` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -210,6 +219,7 @@ LOCK TABLES `tipo_clientes` WRITE;
 INSERT INTO `tipo_clientes` VALUES (1,'admin',0),(2,'inicial',0),(3,'intermedio',5),(4,'premium',10);
 /*!40000 ALTER TABLE `tipo_clientes` ENABLE KEYS */;
 UNLOCK TABLES;
+SET @@SESSION.SQL_LOG_BIN = @MYSQLDUMP_TEMP_LOG_BIN;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -220,4 +230,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-05-07 15:01:51
+-- Dump completed on 2026-12-11 12:35:13
