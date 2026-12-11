@@ -456,8 +456,7 @@ export const recibirWebhookMP = async (req: Request, res: Response) => {
       }
 
       if (estado === "approved") {
-        pedido.estadoPedido = "pagado";
-
+        // El pedido ya quedó en "envio" o "retiro" al confirmar la compra: no se cambia su estado.
         for (const pp of pedido.pedidoProductos) {
           const producto = pp.producto;
 
