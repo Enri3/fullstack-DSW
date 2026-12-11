@@ -13,12 +13,7 @@ import "reflect-metadata";
 
 dotenv.config();
 
-const isLocal = process.env.ENVIRONMENT === "local";
-
-export const AppDataSource = new DataSource(
-  isLocal
-    ?
-  {
+export const AppDataSource = new DataSource({
   type: "mysql",
   host: process.env.HOST || "localhost",
   port: Number(process.env.DB_PORT) || 3306,
@@ -28,11 +23,4 @@ export const AppDataSource = new DataSource(
   synchronize: true, 
   logging: false,
   entities: [Producto, Cliente, Descuento, ProductoDescuento, TipoCliente, Pedido, PedidoProducto], 
-  }
-:{
-  type: "postgres",
-  url: process.env.DATABASE_URL || "localhost",
-  synchronize: true,
-  logging: false,
-  entities: [Producto, Cliente, Descuento, ProductoDescuento, TipoCliente, Pedido, PedidoProducto],
   });
