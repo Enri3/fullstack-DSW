@@ -376,7 +376,6 @@ Cerrá sesión y volvé a entrar para que el token tenga el tipo nuevo.
 - **Express** - Framework web
 - **TypeORM** - ORM para base de datos
 - **MySQL** - Base de datos relacional
-- **PostgreSQL** - Base de datos en producción
 - **JWT** - Autenticación por tokens
 - **bcrypt** - Hash de contraseñas
 - **Multer** - Subida de imágenes de productos
