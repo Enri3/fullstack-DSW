@@ -90,12 +90,8 @@ export default function MostrarCarrito() {
   async function handleAgregar(producto: ProductoCarrito) {
     console.log("producto original:", producto);
     const productoReal = await getProductoById(producto.idProd);
-    const prods = obtenerProductosCarrito() as ProductoCarrito[];
-    const prod = prods.find(p => p.idProd === producto.idProd);
-    const cantidadActual = prod?.cantidad ?? 0;
-    const stockDisponible = Number(productoReal.stock) - cantidadActual;
-
-   if (stockDisponible < 0) {
+    // el stock de la BD ya tiene descontado lo que está en carritos
+    if (Number(productoReal.stock) < 1) {
       mostrarError(
         "Este producto no tiene stock suficiente. Tu pedido será por encargo y puede tardar aproximadamente 15 días."
       );}

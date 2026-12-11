@@ -3,7 +3,7 @@ import HeaderConPanel from "../components/header_conBotonPanel";
 import Footer from "../components/footer";
 import MensajeAlerta from "../components/mensajesAlerta";
 import { usarNotificacion } from "../mensajes/usarNotificacion";
-import { getProductosEnAlta } from "../services/productosService";
+import { getProductosEnAlta, getProductoById } from "../services/productosService";
 import { agregarAlCarrito, obtenerCantidadCarrito } from "../services/cartService";
 import { Link } from "react-router-dom";
 import "../assets/styles/index.css";
@@ -67,15 +67,16 @@ export default function DisplayProductos_C() {
 
     const cliente = JSON.parse(clienteStorage) as Cliente;
 
+    // stock actual de la BD (ya tiene descontado lo que está en carritos)
+    const productoReal = await getProductoById(producto.idProd);
+
     await agregarProductoEnCarrito(cliente.idCli, producto.idProd, 1);
 
-    
-    const nuevaCantidad = agregarAlCarrito(producto);
+    agregarAlCarrito(producto);
 
     setCantidad(obtenerCantidadCarrito());
 
-    const stockDisponible = Number(producto.stock) - nuevaCantidad;
-    if (stockDisponible < 0) {
+    if (Number(productoReal.stock) < 1) {
       mostrarError(
         "Este producto no tiene stock suficiente. Tu pedido será por encargo y puede tardar aproximadamente 15 días."
       );
