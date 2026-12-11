@@ -447,37 +447,20 @@ export const recibirWebhookMP = async (req: Request, res: Response) => {
 
      
       const pedido = await pedidoRepo.findOne({
-        where: { idPedido: Number(idPedido) },
-        relations: ["pedidoProductos", "pedidoProductos.producto"]
+        where: { idPedido: Number(idPedido) }
       });
 
       if (!pedido) {
         return res.sendStatus(200);
       }
 
-      if (estado === "approved") {
-        // El pedido ya quedó en "envio" o "retiro" al confirmar la compra: no se cambia su estado.
-        for (const pp of pedido.pedidoProductos) {
-          const producto = pp.producto;
-
-          if (!producto) continue;
-
-          producto.stock = Number(producto.stock) - Number(pp.cantidadProdPed);
-
-          if (producto.stock < 0) {
-            producto.encargo = producto.encargo + Math.abs(producto.stock);
-            producto.stock = 0; 
-          }
-
-          await AppDataSource.getRepository("Producto").save(producto);
-        }
-      }
+      // Si el pago se aprobó no hay nada que cambiar: el pedido ya quedó en "envio" o "retiro"
+      // al confirmar la compra, y el stock ya se descontó al agregar los productos al carrito.
 
       if (estado === "rejected" || estado === "cancelled") {
         pedido.estadoPedido = "enCarrito";
+        await pedidoRepo.save(pedido);
       }
-
-      await pedidoRepo.save(pedido);
     }
 
     res.sendStatus(200);
